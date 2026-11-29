@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { AppBar, Box, Button, Toolbar, Typography, Grid } from '@mui/material'
-import { useAuth } from '../providers/AuthProvider.jsx'
-import MovieSearch from '../components/MovieSearch.jsx'
+import { useAuth } from '../../providers/AuthProvider.jsx'
+import MovieSearch from '../Movie/MovieSearch.jsx'
 
 function Navbar() {
   const navigate = useNavigate()

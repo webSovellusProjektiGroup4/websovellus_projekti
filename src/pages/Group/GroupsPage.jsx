@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import groupVisibilityText from '../utils/groupVisibilityText.js'
-import { useAuth } from '../providers/AuthProvider.jsx'
-import CreateGroupButton from '../components/CreateGroupButton.jsx'
+import groupVisibilityText from '../../utils/groupVisibilityText.js'
+import { useAuth } from '../../providers/AuthProvider.jsx'
+import CreateGroupButton from '../../components/Group/CreateGroupButton.jsx'
 import {
   Alert,
   Button,
@@ -19,7 +19,7 @@ import {
   Typography
 } from '@mui/material'
 
-function GroupsPage() {
+function GroupsPage() { //  Määritellään komponentti, joka näyttää käyttäjän omat ryhmät ja julkiset ryhmät.
   // user kertoo kirjautumistilan; authLoading kertoo, odotetaanko sen tarkistusta.
   const { user, loading: authLoading } = useAuth()
   const navigate = useNavigate()
@@ -27,7 +27,7 @@ function GroupsPage() {
 
   // Omien ryhmien lista, julkiset hakutulokset ja hakukentän teksti.
   const [groups, setGroups] = useState([])
-  const [publicGroups, setPublicGroups] = useState(undefined)
+  const [publicGroups, setPublicGroups] = useState(undefined) //arvoa ei ole määritelty
   const [publicGroupSearch, setPublicGroupSearch] = useState('')
   // Sivun lataus- ja virhetilat.
   const [loading, setLoading] = useState(true)
@@ -60,7 +60,7 @@ function GroupsPage() {
     }
 
     fetchGroups()
-  }, [authLoading, user])
+  }, [authLoading, user]) //riippuvuustaulukko
 
   // Hakee julkiset ryhmät nykyisellä hakusanalla.
   async function fetchPublicGroups() {
@@ -184,7 +184,7 @@ function GroupsPage() {
               {publicError}
             </Alert>
           )}
-           {/* Tulokset näytetään vasta ensimmäisen haun jälkeen. */}
+          {/* Tulokset näytetään vasta ensimmäisen haun jälkeen. */}
           {publicGroups !== undefined && (
             publicGroups.length === 0 ? (
               <Typography sx={{ mt: 2 }}>

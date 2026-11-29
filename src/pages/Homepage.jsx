@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import './Homepage.css'
-import MovieList from '../components/MovieList.jsx'
-import MovieSearch from '../components/MovieSearch.jsx'
+import MovieList from '../components/Movielist/MovieList.jsx'
+import MovieSearch from '../components/Movie/MovieSearch.jsx'
 import { useAuth } from '../providers/AuthProvider.jsx'
-import GroupsButton from '../components/GroupsButton.jsx'
+import GroupsButton from '../components/Group/GroupsButton.jsx'
 import { Button } from '@mui/material'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import GenreRow from '../components/Etusivu/GenreRow.jsx'
@@ -83,9 +83,7 @@ function Homepage() {
 
       {!searchQuery && GENRES.map((genre) => (
         <GenreRow key={genre.id} genreId={genre.id} title={genre.name} />
-    ))}
-      
-
+      ))}
 
       {searchQuery && (
         <Button onClick={fetchData}>

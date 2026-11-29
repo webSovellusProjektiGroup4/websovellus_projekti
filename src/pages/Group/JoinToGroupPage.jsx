@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
-import { useAuth } from '../providers/AuthProvider.jsx'
+import { useAuth } from '../../providers/AuthProvider.jsx'
 
 function JoinToGroupPage() {
   const { token } = useParams()

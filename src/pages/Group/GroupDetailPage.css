@@ -1,0 +1,100 @@
+
+/* GroupDetailPage.css */
+
+/* Koko ryhmäsivun ulkoasu */
+.group-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-top: 40px;
+  padding-bottom: 40px;
+  text-align: left;
+}
+
+/* Sivun asettelu kahteen sarakkeeseen */
+.group-page-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr);
+  gap: 16px;
+}
+
+/* Ryhmän perustiedot koko leveydelle */
+.group-detail {
+  grid-column: 1 / -1;
+  padding: 24px;
+}
+
+/* Perustietojen pystysuuntainen asettelu */
+.group-detail-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Hallintapainike */
+.group-manage-button {
+  align-self: flex-start;
+}
+
+/* Keskustelulaatikko */
+.group-chat {
+  padding: 24px;
+  min-width: 0;
+}
+
+/* Keskustelun otsikko */
+.group-chat-title {
+  margin-bottom: 12px;
+}
+
+/* Keskustelun listan vieritys */
+.group-chat ul {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+/* Jäsenlista */
+.members-list {
+  padding: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Ryhmän hallintaikkuna */
+.group-management-dialog .MuiDialog-paper {
+  max-width: 500px;
+  border-radius: 12px;
+}
+
+/* Hallintaikkunan sisällön asettelu */
+.group-management-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Takaisin-painike koko riville */
+.group-back-container {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Puhelimen asettelu */
+@media (max-width: 700px) {
+  .group-page {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .group-page-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .group-detail,
+  .group-chat,
+  .members-list {
+    grid-column: 1;
+    padding: 16px;
+  }
+}

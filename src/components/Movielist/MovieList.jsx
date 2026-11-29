@@ -1,5 +1,5 @@
-import MovieCard from './MovieCard.jsx'
-import MoviePosterCard from './MoviePosterCard.jsx'
+import MovieCard from '../Movie/MovieCard.jsx'
+import MoviePosterCard from '../Movie/MoviePosterCard.jsx'
 import './MovieList.css'
 
 function MovieList({ movies, mode }) {

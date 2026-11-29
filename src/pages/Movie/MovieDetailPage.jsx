@@ -3,10 +3,10 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 import { IconButton, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
-import { useAuth } from '../providers/AuthProvider.jsx'
+import { useAuth } from '../../providers/AuthProvider.jsx'
 import './MovieDetailPage.css'
-import MovieRating from '../components/MovieRating.jsx'
-import AddToList from '../components/AddToList.jsx'
+import MovieRating from '../../components/Movie/MovieRating.jsx'
+import AddToList from '../../components/Movielist/AddToList.jsx'
 
 const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w342'
 

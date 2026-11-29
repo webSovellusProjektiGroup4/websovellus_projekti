@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import "./MovieRating.css"
-import { useAuth } from '../providers/AuthProvider.jsx'
+import { useAuth } from '../../providers/AuthProvider.jsx'
 
 
 function MovieRating({ movieId }) {
