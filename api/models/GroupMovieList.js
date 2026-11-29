@@ -1,4 +1,3 @@
-
 import { pool } from './db.js'
 
 // Luo ryhmälle uuden elokuvalistan.
@@ -30,7 +29,6 @@ const createGroupMovieList = async (groupId, userId, name) => {
   // Palautetaan luotu lista tai null, jos listaa ei luotu.
   return result.rows[0] ?? null
 
-  
 }
 
 const getGroupMovieLists = async (groupId, userId) => {
@@ -73,7 +71,11 @@ const getGroupMovieListItems = async (groupId, listId, userId) => {
        items.movie_id,
        items.added_by,
        items.added_at,
-       movies.tmdb_id
+       movies.tmdb_id,
+       ROUND(AVG(ratings.rating), 1) AS average_rating,
+       COUNT(ratings.rating)::int AS rating_count,
+       MAX(ratings.rating) FILTER (WHERE ratings.user_id = $3) AS my_rating
+
 
      FROM group_movie_list_items AS items
 
@@ -88,11 +90,14 @@ const getGroupMovieListItems = async (groupId, listId, userId) => {
      -- Tarkistetaan, että käyttäjä kuuluu ryhmään.
      INNER JOIN group_members AS members
        ON members.group_id = lists.group_id
+      
+      LEFT JOIN group_movie_list_ratings AS ratings ON ratings.item_id = items.id
 
      WHERE lists.group_id = $1
        AND items.list_id = $2
        AND members.user_id = $3
 
+     GROUP BY items.id, movies.tmdb_id
      -- Uusimmat lisäykset ensimmäisenä.
      ORDER BY items.added_at DESC, items.id DESC`,
 
@@ -103,6 +108,32 @@ const getGroupMovieListItems = async (groupId, listId, userId) => {
   return result.rows
 }
 
+// Lisää tai päivittää käyttäjän arvion ryhmälistan elokuvalle.
+const rateGroupMovieListItem = async (groupId, listId, itemId, userId, rating) => {
+
+  // SELECT palauttaa rivin vain, jos elokuva on listalla ja käyttäjä on ryhmän jäsen.
+  const result = await pool.query(
+    `INSERT INTO group_movie_list_ratings (item_id, user_id, rating)
+     SELECT items.id, $4, $5
+     FROM group_movie_list_items AS items
+     INNER JOIN group_movie_lists AS lists
+       ON lists.id = items.list_id
+     INNER JOIN group_members AS members
+       ON members.group_id = lists.group_id
+     WHERE lists.group_id = $1
+       AND items.list_id = $2
+       AND items.id = $3
+       AND members.user_id = $4
+     ON CONFLICT (item_id, user_id)
+     DO UPDATE SET rating = EXCLUDED.rating
+     RETURNING item_id, rating`,
+
+    [groupId, listId, itemId, userId, rating]
+  )
+
+  // null, jos elokuvaa ei löytynyt tai käyttäjä ei ole jäsen.
+  return result.rows[0] ?? null
+}
 
 // Lisää olemassa olevan elokuvan ryhmän elokuvalistalle.
 
@@ -177,7 +208,6 @@ const addGroupMovieListItem = async (groupId, listId, userId, tmdbId) => {
   }
 }
 
-
 // Poistaa elokuvan ryhmän elokuvalistalta.
 // Vain ryhmän admin saa poistaa elokuvia.
 const removeGroupMovieListItem = async (groupId, listId, itemId, userId) => {
@@ -212,7 +242,6 @@ const removeGroupMovieListItem = async (groupId, listId, itemId, userId) => {
   return result.rows[0] ?? null
 }
 
-
 // Poistaa kokonaisen ryhmän elokuvalistan.
 // Vain ryhmän admin saa poistaa listan.
 const deleteGroupMovieList = async (groupId, listId, userId) => {
@@ -244,10 +273,5 @@ const deleteGroupMovieList = async (groupId, listId, userId) => {
   return result.rows[0] ?? null
 }
 
-
-
-
-
-
 // Mahdollistetaan funktion käyttäminen muissa tiedostoissa.
-export { createGroupMovieList, getGroupMovieLists, getGroupMovieListItems, addGroupMovieListItem, removeGroupMovieListItem, deleteGroupMovieList }
+export { createGroupMovieList, getGroupMovieLists, getGroupMovieListItems, rateGroupMovieListItem, addGroupMovieListItem, removeGroupMovieListItem, deleteGroupMovieList }

@@ -1,14 +1,13 @@
-
 import {
   createGroupMovieList,
   getGroupMovieLists,
   getGroupMovieListItems,
   addGroupMovieListItem,
   removeGroupMovieListItem,
-  deleteGroupMovieList
+  deleteGroupMovieList,
+  rateGroupMovieListItem
 } from '../models/GroupMovieList.js'
 import { fetchMovieDetails } from '../services/movieService.js'
-
 
 // Käsittelee uuden ryhmän elokuvalistan luontipyynnön.
 const createGroupMovieListController = async (req, res, next) => {
@@ -59,8 +58,7 @@ const createGroupMovieListController = async (req, res, next) => {
   }
 }
 
-
- // Käsittelee pyynnön, jolla haetaan ryhmän elokuvalistat.
+// Käsittelee pyynnön, jolla haetaan ryhmän elokuvalistat.
 const getGroupMovieListsController = async (req, res, next) => {
   try {
     // Luetaan ryhmän tunniste URL-osoitteesta.
@@ -88,7 +86,6 @@ const getGroupMovieListsController = async (req, res, next) => {
   }
 }
 
-
 // Käsittelee pyynnön, jolla haetaan yhden listan elokuvat.
 const getGroupMovieListItemsController = async (req, res, next) => {
   try {
@@ -110,33 +107,32 @@ const getGroupMovieListItemsController = async (req, res, next) => {
       })
     }
 
-      // Haetaan listalla olevat elokuvat tietokannasta.
-      const items = await getGroupMovieListItems(groupId, listId, userId)
+    // Haetaan listalla olevat elokuvat tietokannasta.
+    const items = await getGroupMovieListItems(groupId, listId, userId)
 
-      // Haetaan jokaiselle elokuvalle nimi ja juliste TMDB:stä.
-      const movies = await Promise.all(
-        items.map(async (item) => {
-          try {
-            const details = await fetchMovieDetails(item.tmdb_id)
+    // Haetaan jokaiselle elokuvalle nimi ja juliste TMDB:stä.
+    const movies = await Promise.all(
+      items.map(async (item) => {
+        try {
+          const details = await fetchMovieDetails(item.tmdb_id)
 
-        // Yhdistetään tietokannan ja TMDB:n tiedot.
-        return { ...item, ...details }
+          // Yhdistetään tietokannan ja TMDB:n tiedot.
+          return { ...item, ...details }
 
-      } catch (error) {
+        } catch (error) {
         // Yhden elokuvan hakuvirhe ei estä muiden näyttämistä.
-        console.error('Elokuvan tietojen haku epäonnistui:', error)
+          console.error('Elokuvan tietojen haku epäonnistui:', error)
 
-        return {
-          ...item,
-          title: 'Elokuvan tietoja ei saatavilla',
-          poster_path: null
+          return {
+            ...item,
+            title: 'Elokuvan tietoja ei saatavilla',
+            poster_path: null
+          }
         }
-      }
-    })
-  )
+      })
+    )
     // Lähetetään elokuvat Reactille.
     return res.status(200).json({ items: movies })
-
 
   } catch (error) {
 
@@ -144,7 +140,6 @@ const getGroupMovieListItemsController = async (req, res, next) => {
     next(error)
   }
 }
-
 
 // Käsittelee pyynnön, jolla lisätään elokuva ryhmän listalle.
 const addGroupMovieListItemController = async (req, res, next) => {
@@ -193,6 +188,59 @@ const addGroupMovieListItemController = async (req, res, next) => {
   }
 }
 
+// Käsittelee yrhmälistan elokuvan arvioinnin.
+const rateGroupMovieListItemController = async (req, res, next) => {
+  try {
+
+    // Haetaan tunnisteet URL-osoitteesta.
+    const groupId = Number(req.params.groupId)
+    const listId = Number(req.params.listId)
+    const itemId = Number(req.params.itemId)
+    const rating = Number(req.body.rating)
+    // Selvitetään kirjautunut käyttäjä.
+    const userId = req.user.id
+
+    // Tarkistetaan, että tunnisteet ovat kelvollisia.
+    if (
+      !Number.isSafeInteger(groupId) || groupId < 1 ||
+      !Number.isSafeInteger(listId) || listId < 1 ||
+      !Number.isSafeInteger(itemId) || itemId < 1
+    ) {
+      return res.status(400).json({
+        error: 'Virheellinen ryhmän, listan tai elokuvan tunniste.'
+      })
+    }
+    if (
+      !Number.isInteger(rating) || rating < 1 || rating > 5
+    ) {
+      return res.status(400).json({
+        error: 'Arvion pitää olla kokonaisluku väliltä 1-5'
+      })
+    }
+
+    // Pyydetään Modelia arvioimaan elokuva.
+    const addedReview = await rateGroupMovieListItem(
+      groupId,
+      listId,
+      itemId,
+      userId,
+      rating
+    )
+
+    // Jos mitään ei lisätty, palautetaan virheilmoitus.
+    if (addedReview === null) {
+      return res.status(403).json({
+        error: 'Elokuvaa ei voitu arvioida.'
+      })
+    }
+
+    // Ilmoitetaan Reactille onnistuneesta arvioinnista.
+    res.status(200).json({ rating: addedReview.rating })
+
+  } catch (error) {
+    next(error)
+  }
+}
 
 // Käsittelee elokuvan poistamisen ryhmän listalta.
 const removeGroupMovieListItemController = async (req, res, next) => {
@@ -242,7 +290,6 @@ const removeGroupMovieListItemController = async (req, res, next) => {
   }
 }
 
-
 // Käsittelee kokonaisen ryhmän elokuvalistan poistamisen.
 const deleteGroupMovieListController = async (req, res, next) => {
   try {
@@ -290,9 +337,5 @@ const deleteGroupMovieListController = async (req, res, next) => {
   }
 }
 
-
-
-
-
 // Sallitaan controllerin käyttäminen reittitiedostossa.
-export { createGroupMovieListController, getGroupMovieListsController, getGroupMovieListItemsController, addGroupMovieListItemController, removeGroupMovieListItemController, deleteGroupMovieListController }
+export { rateGroupMovieListItemController, createGroupMovieListController, getGroupMovieListsController, getGroupMovieListItemsController, addGroupMovieListItemController, removeGroupMovieListItemController, deleteGroupMovieListController }

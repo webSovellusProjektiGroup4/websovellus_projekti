@@ -1,13 +1,12 @@
 import { Router } from 'express'
-import {createGroupController, getGroupController, getGroupsController, createGroupInvitationController,
-     createMemberWithGroupInvitationLinkController, searchPublicGroupsController,
-     joinPublicGroupController, getJoinRequestsController, approveJoinRequestController, 
-     rejectJoinRequestController,
+import { createGroupController, getGroupController, getGroupsController, createGroupInvitationController,
+  createMemberWithGroupInvitationLinkController, searchPublicGroupsController,
+  joinPublicGroupController, getJoinRequestsController, approveJoinRequestController,
+  rejectJoinRequestController
 } from '../controllers/GroupController.js'
 import requireAuth from '../middleware/requireAuth.js'
-import { createGroupMovieListController, getGroupMovieListsController, getGroupMovieListItemsController, addGroupMovieListItemController, removeGroupMovieListItemController, deleteGroupMovieListController} from '../controllers/GroupMovieListController.js'
+import { rateGroupMovieListItemController, createGroupMovieListController, getGroupMovieListsController, getGroupMovieListItemsController, addGroupMovieListItemController, removeGroupMovieListItemController, deleteGroupMovieListController } from '../controllers/GroupMovieListController.js'
 import optionalAuth from '../middleware/optionalAuth.js'
-
 
 const router = Router()
 
@@ -27,11 +26,11 @@ router.post('/:id/join-requests/:requestId/reject', requireAuth, rejectJoinReque
 router.post('/:groupId/lists', requireAuth, createGroupMovieListController)
 router.get('/:groupId/lists', requireAuth, getGroupMovieListsController)
 router.post('/:groupId/lists', requireAuth, createGroupMovieListController)
-router.delete('/:groupId/lists/:listId',requireAuth,deleteGroupMovieListController)
+router.delete('/:groupId/lists/:listId', requireAuth, deleteGroupMovieListController)
 
 router.get('/:groupId/lists/:listId/items', requireAuth, getGroupMovieListItemsController)
 router.post('/:groupId/lists/:listId/items', requireAuth, addGroupMovieListItemController)
 router.delete('/:groupId/lists/:listId/items/:itemId', requireAuth, removeGroupMovieListItemController)
-
+router.put('/:groupId/lists/:listId/items/:itemId/rating', requireAuth, rateGroupMovieListItemController)
 
 export default router
