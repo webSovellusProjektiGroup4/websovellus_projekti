@@ -1,5 +1,8 @@
-import { isGroupMember, getMessages, addMessage, getMoviePosts, addMoviePost } from '../models/groupmessage.js'
+import { isGroupMember, getTimeline, addMessage, addMoviePost } from '../models/groupmessage.js'
 import { fetchMovieDetails } from '../services/movieService.js'
+
+const DEFAULT_LIMIT = 50
+const MAX_LIMIT = 100
 
 // Haetaan jaetun elokuvan nimi ja juliste. Jos TMDB ei vastaa, näytetään pelkkä tunniste.
 const withMovieDetails = async (post) => {
@@ -13,23 +16,25 @@ const withMovieDetails = async (post) => {
 }
 
 // Palauttaa ryhmän keskustelun: tekstiviestit (type 'message') ja jaetut elokuvat (type 'movie')
-// samassa listassa aikajärjestyksessä
+// samassa listassa aikajärjestyksessä, enintään limit uusinta (?limit=, oletus 50)
 const listMessages = async (req, res) => {
   try {
     if (!(await isGroupMember(req.params.groupId, req.user.id)))
       return res.status(403).json({ error: 'Et ole ryhmän jäsen' })
 
-    const [messages, posts] = await Promise.all([
-      getMessages(req.params.groupId),
-      getMoviePosts(req.params.groupId)
-    ])
+    const lastMessageId = Number.parseInt(req.query.beforeMessage) || null
+    const lastPostId = Number.parseInt(req.query.beforePost) || null
+    const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || DEFAULT_LIMIT, 1), MAX_LIMIT)
+    const rows = await getTimeline(req.params.groupId, limit, lastMessageId, lastPostId)
 
-    const moviePosts = await Promise.all(posts.map(withMovieDetails))
-
-    const timeline = [
-      ...messages.map((message) => ({ ...message, type: 'message' })),
-      ...moviePosts.map(({ tmdb_id: _tmdbId, ...post }) => ({ ...post, type: 'movie' }))
-    ].sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+    const timeline = await Promise.all(rows.reverse().map(async (row) => {
+      if (row.type === 'message') {
+        const { tmdb_id: _tmdbId, comment: _comment, ...message } = row
+        return message
+      }
+      const { tmdb_id: _tmdbId, content: _content, ...post } = await withMovieDetails(row)
+      return post
+    }))
 
     res.json(timeline)
   } catch (error) {
