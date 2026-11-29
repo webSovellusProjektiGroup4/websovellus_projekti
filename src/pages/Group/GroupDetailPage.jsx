@@ -8,7 +8,7 @@ import GroupMembers from '../../components/Group/GroupMembers.jsx'
 import GroupManagement from '../../components/Group/GroupManagement.jsx'
 import GroupChat from '../../components/Group/GroupChat/GroupChat.jsx'
 import GroupMovieLists from '../../components/Group/GroupMovieLists.jsx'
-
+import { useAuth } from '../../providers/AuthProvider.jsx'
 
 import { Alert, Button, Container, Paper, Typography } from '@mui/material'
 import './GroupDetailPage.css'
@@ -17,7 +17,7 @@ function GroupDetailPage() {
   // Haetaan ryhmän ID osoitteesta ja otetaan navigointi käyttöön.
   const { id } = useParams()
   const navigate = useNavigate()
-
+  const { user } = useAuth()
   // Ryhmän tiedot ja käyttöliittymän tilat.
   const [group, setGroup] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -49,6 +49,32 @@ function GroupDetailPage() {
       }
     } finally {
       setLoading(false)
+    }
+  }
+
+   async function removeMember(memberId) {
+    try {
+      await axios.delete(`/api/groups/${id}/members/${memberId}`)
+      fetchGroup()
+    } catch (requestError) {
+      if (requestError.response?.status === 400) {
+        setError('Ryhmässä täytyy olla vähintään yksi ylläpitäjä.')
+      } else {
+        setError('Jäsenen poistaminen epäonnistui.')
+      }
+    }
+  }
+
+  async function leaveGroup() {
+    try {
+      await axios.delete(`/api/groups/${id}/members/${user.id}`)
+      navigate('/groups')
+    } catch (requestError) {
+      if (requestError.response?.status === 400) {
+        setError('Ryhmässä täytyy olla vähintään yksi ylläpitäjä.')
+      } else {
+        setError('Ryhmästä poistuminen epäonnistui.')
+      }
     }
   }
 
@@ -85,7 +111,13 @@ function GroupDetailPage() {
         </Paper>
 
         {/* Ryhmän jäsenlista */}
-        <GroupMembers members={group.members} />
+        <GroupMembers
+          members={group.members}
+          currentUserId={user.id}
+          isAdmin={group.role === 'admin'}
+          onRemove={removeMember}
+          onLeave={leaveGroup}
+/>
         
         {/* Välitetään ryhmän tunniste ja käyttäjän rooli. */}
         <GroupMovieLists

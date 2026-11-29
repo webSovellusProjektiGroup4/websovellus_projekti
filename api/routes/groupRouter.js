@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { createGroupController, getGroupController, getGroupsController, createGroupInvitationController,
   createMemberWithGroupInvitationLinkController, searchPublicGroupsController,
   joinPublicGroupController, getJoinRequestsController, approveJoinRequestController,
-  rejectJoinRequestController
+  rejectJoinRequestController, removeGroupMemberController
 } from '../controllers/GroupController.js'
 import requireAuth from '../middleware/requireAuth.js'
 import { rateGroupMovieListItemController, createGroupMovieListController, getGroupMovieListsController, getGroupMovieListItemsController, addGroupMovieListItemController, removeGroupMovieListItemController, deleteGroupMovieListController } from '../controllers/GroupMovieListController.js'
@@ -22,6 +22,7 @@ router.post('/createMemberWithInvitation', requireAuth, createMemberWithGroupInv
 router.get('/:id/join-requests', requireAuth, getJoinRequestsController)
 router.post('/:id/join-requests/:requestId/approve', requireAuth, approveJoinRequestController)
 router.post('/:id/join-requests/:requestId/reject', requireAuth, rejectJoinRequestController)
+router.delete('/:id/members/:userId', requireAuth, removeGroupMemberController)
 
 router.post('/:groupId/lists', requireAuth, createGroupMovieListController)
 router.get('/:groupId/lists', requireAuth, getGroupMovieListsController)

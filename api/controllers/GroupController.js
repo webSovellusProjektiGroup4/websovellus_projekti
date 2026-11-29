@@ -1,7 +1,7 @@
 import { createGroup, getGroupsForUser, getGroupForUser, createGroupInvitation,
    getGroupMember, searchPublicGroups, getGroupMembers, addGroupMember, 
    findValidGroupInvitation, getGroupVisibility, createJoinRequest, getPendingJoinRequests,
-  decideJoinRequest } from '../models/Group.js'
+  decideJoinRequest, removeGroupMember, countGroupAdmins } from '../models/Group.js'
 import crypto from 'node:crypto'
 
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex')
@@ -250,10 +250,50 @@ const approveJoinRequestController = decideJoinRequestController("approved")
 const rejectJoinRequestController = decideJoinRequestController("rejected")
 
 
+const removeGroupMemberController = async (req, res, next) => {
+  try {
+    const groupId = Number(req.params.id)
+    if (!Number.isInteger(groupId) || groupId < 1) {
+      return res.status(400).json({ error: 'Ryhmän id ei ole kelvollinen' })
+    }
+
+    const userId = Number(req.params.userId)
+    if (!Number.isInteger(userId) || userId < 1) {
+      return res.status(400).json({ error: 'Käyttäjän id ei ole kelvollinen' })
+    }
+
+    const isSelf = userId === req.user.id
+    const isAdmin = (await getGroupMember(groupId, req.user.id))?.role === 'admin'
+    if (!isSelf && !isAdmin) {
+      return res.status(403).json({ error: 'Vain ryhmän ylläpitäjä voi poistaa jäsenen ryhmästä' })
+    }
+
+    const target = await getGroupMember(groupId, userId)
+    if (!target) {
+      return res.status(404).json({ error: 'Käyttäjää ei löytynyt ryhmästä' })
+    }
+
+    const adminCount = await countGroupAdmins(groupId)
+    if (target.role === 'admin' && adminCount <= 1) {
+      return res.status(400).json({ error: 'Ryhmässä täytyy olla vähintään yksi ylläpitäjä' })
+    }
+  
+    const removed = await removeGroupMember(groupId, userId)
+    if (!removed) {
+      return res.status(404).json({ error: 'Käyttäjää ei löytynyt ryhmästä' })
+    }
+
+    return res.status(200).json({ message: 'Jäsen poistettu ryhmästä' })
+  } catch (error) {
+    next(error)
+  }
+}
+
+    
 
 export { createGroupController, getGroupsController, 
   getGroupController, createGroupInvitationController ,
   createMemberWithGroupInvitationLinkController, searchPublicGroupsController,
   joinPublicGroupController, approveJoinRequestController, rejectJoinRequestController,
-  getJoinRequestsController
+  getJoinRequestsController, removeGroupMemberController
 }
