@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
-import "./MovieRating.css"
+import './MovieRating.css'
 import { useAuth } from '../../providers/AuthProvider.jsx'
-
+import StarRating from '../Reusables/StarRating.jsx'
 
 function MovieRating({ movieId }) {
-  const { user, logout } = useAuth()  
+  const { user, logout } = useAuth()
   const [average, setAverage] = useState(null)
   const [count, setCount] = useState(0)
   const [myRating, setMyRating] = useState(null)
@@ -25,25 +25,19 @@ function MovieRating({ movieId }) {
     await axios.post(`/api/movies/${movieId}/reviews`, { rating: n })
     load()
   }
-        // console.log(rate)
+  // console.log(rate)
 
   return (
     <div>
       {user && (
         <div className="rating-buttons">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              className={n === myRating ? 'selected' : ''}
-              onClick={() => rate(n)}
-            >
-              {n}
-            </button>
-          ))}
+          <StarRating value={myRating} onChange={rate} />
         </div>
       )}
-      {myRating && <p className="my-rating">Arvosanasi: {myRating}</p>}
-      <p>{count > 0 ? `⭐ ${average} (${count})` : 'Ei arvosteluja'}</p>
+      <p>{count > 0 ? <>
+        Keskiarvo: <StarRating value={Number(average)} readOnly size="small" />
+                      </> : 'Ei arvosteluja'}
+      </p>
     </div>
   )
 }
