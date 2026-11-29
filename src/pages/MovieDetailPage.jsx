@@ -5,7 +5,7 @@ import { IconButton, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { useAuth } from '../providers/AuthProvider.jsx'
 import './MovieDetailPage.css'
-import MovieRating from '../components/MovieRating.jsx'
+import MovieRating from '../components/movies/MovieRating.jsx'
 import AddToList from '../components/AddToList.jsx'
 
 const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w342'

@@ -1,0 +1,253 @@
+
+import { pool } from './db.js'
+
+// Luo ryhmälle uuden elokuvalistan.
+// Parametrit:
+// groupId = ryhmän tunniste
+// userId = kirjautuneen käyttäjän tunniste
+// name = uuden listan nimi
+const createGroupMovieList = async (groupId, userId, name) => {
+
+  // Lähetetään SQL-komento PostgreSQL-tietokantaan.
+  const result = await pool.query(
+    `INSERT INTO group_movie_lists (group_id, created_by, name)
+
+     -- Lisätään lista vain, jos käyttäjä kuuluu ryhmään.
+     SELECT $1, $2, $3
+     WHERE EXISTS (
+       SELECT 1
+       FROM group_members
+       WHERE group_id = $1 AND user_id = $2
+     )
+
+     -- Palautetaan juuri luodun listan tiedot.
+     RETURNING id, group_id, created_by, name, created_at`,
+
+    // Nämä arvot sijoitetaan SQL:n $1, $2 ja $3 -kohtiin.
+    [groupId, userId, name]
+  )
+
+  // Palautetaan luotu lista tai null, jos listaa ei luotu.
+  return result.rows[0] ?? null
+
+  
+}
+
+const getGroupMovieLists = async (groupId, userId) => {
+
+  // Haetaan tietokannasta ryhmään kuuluvat listat.
+  const result = await pool.query(
+    `SELECT
+       lists.id,
+       lists.group_id,
+       lists.created_by,
+       lists.name,
+       lists.created_at
+
+     FROM group_movie_lists AS lists
+
+     -- Yhdistetään listat ryhmän jäsenyystietoihin.
+     INNER JOIN group_members AS members
+       ON members.group_id = lists.group_id
+
+     -- Käyttäjän täytyy kuulua kyseiseen ryhmään.
+     WHERE lists.group_id = $1
+       AND members.user_id = $2
+
+     -- Uusimmat listat ensimmäisenä.
+     ORDER BY lists.created_at DESC, lists.id DESC`,
+
+    [groupId, userId]
+  )
+
+  // Palautetaan löydetyt listat taulukkona.
+  return result.rows
+}
+
+const getGroupMovieListItems = async (groupId, listId, userId) => {
+
+  // Haetaan listan elokuvat tietokannasta.
+  const result = await pool.query(
+    `SELECT
+       items.id,
+       items.movie_id,
+       items.added_by,
+       items.added_at,
+       movies.tmdb_id
+
+     FROM group_movie_list_items AS items
+
+     -- Yhdistetään listan elokuvat movies-tauluun.
+     INNER JOIN movies
+       ON movies.id = items.movie_id
+
+     -- Yhdistetään listat elokuvalistoihin.
+     INNER JOIN group_movie_lists AS lists
+       ON lists.id = items.list_id
+
+     -- Tarkistetaan, että käyttäjä kuuluu ryhmään.
+     INNER JOIN group_members AS members
+       ON members.group_id = lists.group_id
+
+     WHERE lists.group_id = $1
+       AND items.list_id = $2
+       AND members.user_id = $3
+
+     -- Uusimmat lisäykset ensimmäisenä.
+     ORDER BY items.added_at DESC, items.id DESC`,
+
+    [groupId, listId, userId]
+  )
+
+  // Palautetaan listan elokuvat taulukkona.
+  return result.rows
+}
+
+
+// Lisää olemassa olevan elokuvan ryhmän elokuvalistalle.
+
+// Lisää TMDB-elokuvan ryhmän elokuvalistalle.
+const addGroupMovieListItem = async (groupId, listId, userId, tmdbId) => {
+
+  // Otetaan tietokantayhteys.
+  const client = await pool.connect()
+
+  try {
+    // Aloitetaan tietokantatapahtuma.
+    await client.query('BEGIN')
+
+    // Tarkistetaan, että lista kuuluu ryhmään
+    // ja käyttäjä on kyseisen ryhmän jäsen.
+    const memberResult = await client.query(
+      `SELECT lists.id
+       FROM group_movie_lists AS lists
+       JOIN group_members AS members
+         ON members.group_id = lists.group_id
+       WHERE lists.id = $1
+         AND lists.group_id = $2
+         AND members.user_id = $3`,
+      [listId, groupId, userId]
+    )
+
+    // Jos käyttäjällä ei ole oikeutta, keskeytetään.
+    if (memberResult.rows.length === 0) {
+      await client.query('ROLLBACK')
+      return null
+    }
+
+    // Lisätään TMDB-elokuva movies-tauluun,
+    // jos sitä ei vielä löydy tietokannasta.
+    const movieResult = await client.query(
+      `INSERT INTO movies (tmdb_id)
+       VALUES ($1)
+       ON CONFLICT (tmdb_id)
+       DO UPDATE SET tmdb_id = EXCLUDED.tmdb_id
+       RETURNING id`,
+      [tmdbId]
+    )
+
+    // Saadaan elokuvan oman tietokannan tunniste.
+    const movieId = movieResult.rows[0].id
+
+    // Lisätään elokuva ryhmän listalle.
+    const result = await client.query(
+      `INSERT INTO group_movie_list_items (list_id, movie_id, added_by)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (list_id, movie_id) DO NOTHING
+       RETURNING id, list_id, movie_id, added_by, added_at`,
+      [listId, movieId, userId]
+    )
+
+    // Vahvistetaan tietokantamuutokset.
+    await client.query('COMMIT')
+
+    // Palautetaan lisätty elokuva tai null.
+    return result.rows[0] ?? null
+
+  } catch (error) {
+
+    // Perutaan keskeneräiset muutokset virhetilanteessa.
+    await client.query('ROLLBACK')
+    throw error
+
+  } finally {
+
+    // Vapautetaan tietokantayhteys.
+    client.release()
+  }
+}
+
+
+// Poistaa elokuvan ryhmän elokuvalistalta.
+// Vain ryhmän admin saa poistaa elokuvia.
+const removeGroupMovieListItem = async (groupId, listId, itemId, userId) => {
+
+  const result = await pool.query(
+    `DELETE FROM group_movie_list_items AS items
+
+     -- Poistetaan vain oikeaan ryhmään kuuluvalta listalta.
+     WHERE items.id = $3
+       AND items.list_id = $2
+
+       -- Tarkistetaan, että käyttäjä on ryhmän admin.
+       AND EXISTS (
+         SELECT 1
+         FROM group_movie_lists AS lists
+         JOIN group_members AS members
+           ON members.group_id = lists.group_id
+
+         WHERE lists.id = $2
+           AND lists.group_id = $1
+           AND members.user_id = $4
+           AND members.role = 'admin'
+       )
+
+     -- Palautetaan poistetun elokuvan rivin tunniste.
+     RETURNING items.id`,
+
+    [groupId, listId, itemId, userId]
+  )
+
+  // Jos mitään ei poistettu, palautetaan null.
+  return result.rows[0] ?? null
+}
+
+
+// Poistaa kokonaisen ryhmän elokuvalistan.
+// Vain ryhmän admin saa poistaa listan.
+const deleteGroupMovieList = async (groupId, listId, userId) => {
+
+  // Lähetetään poistokomento PostgreSQL-tietokantaan.
+  const result = await pool.query(
+    `DELETE FROM group_movie_lists AS lists
+
+     -- Poistetaan vain oikeaan ryhmään kuuluva lista.
+     WHERE lists.id = $2
+       AND lists.group_id = $1
+
+       -- Käyttäjän täytyy olla ryhmän ylläpitäjä.
+       AND EXISTS (
+         SELECT 1
+         FROM group_members AS members
+         WHERE members.group_id = $1
+           AND members.user_id = $3
+           AND members.role = 'admin'
+       )
+
+     -- Palautetaan poistetun listan tunniste.
+     RETURNING id`,
+
+    [groupId, listId, userId]
+  )
+
+  // Palautetaan poistettu lista tai null, jos poisto ei onnistunut.
+  return result.rows[0] ?? null
+}
+
+
+
+
+
+
+// Mahdollistetaan funktion käyttäminen muissa tiedostoissa.
+export { createGroupMovieList, getGroupMovieLists, getGroupMovieListItems, addGroupMovieListItem, removeGroupMovieListItem, deleteGroupMovieList }

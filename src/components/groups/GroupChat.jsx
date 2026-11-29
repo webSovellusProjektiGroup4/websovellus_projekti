@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
-import MessageBox from './MessageBox'
-import ShareMovieDialog from './ShareMovieDialog'
-import { useAuth } from '../providers/AuthProvider'
-import './MessageBox.css'
+
+import MessageBox from '../MessageBox'
+import ShareMovieDialog from '../ShareMovieDialog'
+import { useAuth } from '../../providers/AuthProvider.jsx'
+import '../MessageBox.css'
 import { TextField, Button, Alert, IconButton, Tooltip } from '@mui/material'
 import MovieIcon from '@mui/icons-material/Movie'
 

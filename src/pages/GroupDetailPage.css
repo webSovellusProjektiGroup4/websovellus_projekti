@@ -1,46 +1,100 @@
-/* Sivu: kaksi saraketta (keskustelu leveämpi, jäsenet kapeampi) */
+
+/* GroupDetailPage.css */
+
+/* Koko ryhmäsivun ulkoasu */
 .group-page {
-  display: grid;
-  grid-template-columns: 75% 45%;
-  gap: 16px 2%; 
   max-width: 1100px;
   margin: 0 auto;
+  padding-top: 40px;
+  padding-bottom: 40px;
   text-align: left;
 }
 
-/* Ylätunniste ja Palaa-nappi koko leveydelle */
-.group-detail,
-.group-page > button {
+/* Sivun asettelu kahteen sarakkeeseen */
+.group-page-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr);
+  gap: 16px;
+}
+
+/* Ryhmän perustiedot koko leveydelle */
+.group-detail {
   grid-column: 1 / -1;
+  padding: 24px;
 }
 
-/* Keskustelu ja jäsenet laatikoiksi */
-.group-chat,
-.members-list {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(127, 127, 127, 0.1);
+/* Perustietojen pystysuuntainen asettelu */
+.group-detail-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
-/* Pitkä keskustelu vierittyy laatikon sisällä */
+/* Hallintapainike */
+.group-manage-button {
+  align-self: flex-start;
+}
+
+/* Keskustelulaatikko */
+.group-chat {
+  padding: 24px;
+  min-width: 0;
+}
+
+/* Keskustelun otsikko */
+.group-chat-title {
+  margin-bottom: 12px;
+}
+
+/* Keskustelun listan vieritys */
 .group-chat ul {
   max-height: 50vh;
   overflow-y: auto;
 }
 
-/* Hallintadialogi */
-.group-page dialog {
+/* Jäsenlista */
+.members-list {
+  padding: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Ryhmän hallintaikkuna */
+.group-management-dialog .MuiDialog-paper {
   max-width: 500px;
   border-radius: 12px;
 }
 
-.group-page dialog::backdrop {
-  background: rgba(0, 0, 0, 0.6);
+/* Hallintaikkunan sisällön asettelu */
+.group-management-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-/* Puhelin: yksi sarake */
+/* Takaisin-painike koko riville */
+.group-back-container {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Puhelimen asettelu */
 @media (max-width: 700px) {
   .group-page {
-    grid-template-columns: 100%;
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .group-page-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .group-detail,
+  .group-chat,
+  .members-list {
+    grid-column: 1;
+    padding: 16px;
   }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
-import MovieList from '../MovieList.jsx'
+import MovieList from '../movies/MovieList.jsx'
 
 function GenreRow({ genreId, title }) {
   const [movies, setMovies] = useState([])

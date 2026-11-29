@@ -1,53 +1,46 @@
-// useEffect käynnistää haun; useState säilyttää tiedot ja näkymän tilat.
+
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
-import groupVisibilityText from '../utils/groupVisibilityText.js'
-import GroupInvitation from '../components/GroupInvitation.jsx'
-import GroupChat from '../components/GroupChat.jsx'
-import GroupJoinRequests from '../components/GroupJoinRequests.jsx'
+
+import GroupInfo from '../components/groups/GroupInfo.jsx'
+import GroupMembers from '../components/groups/GroupMembers.jsx'
+import GroupManagement from '../components/groups/GroupManagement.jsx'
+import GroupChat from '../components/groups/GroupChat.jsx'
+import GroupMovieLists from '../components/groups/GroupMovieLists.jsx'
+
+
+import { Alert, Button, Container, Paper, Typography } from '@mui/material'
 import './GroupDetailPage.css'
-import {
-  Alert,
-  Button,
-  Container,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  List,
-  ListItem,
-  Paper,
-  Stack,
-  Typography
-} from '@mui/material'
 
 function GroupDetailPage() {
-  // id tulee osoitteen reitistä, esimerkiksi /groups/12.
+  // Haetaan ryhmän ID osoitteesta ja otetaan navigointi käyttöön.
   const { id } = useParams()
   const navigate = useNavigate()
 
-  // Ryhmän tiedot, lataustila, hallintaikkunan tila ja mahdollinen virhe.
+  // Ryhmän tiedot ja käyttöliittymän tilat.
   const [group, setGroup] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [groupManagementOpen, setGroupManagementOpen] = useState(false)
   const [error, setError] = useState('')
+  const [groupManagementOpen, setGroupManagementOpen] = useState(false)
 
+  // Haetaan ryhmän tiedot sivun avautuessa tai ID:n vaihtuessa.
   useEffect(() => {
-    // Hakee ryhmän tiedot sivun avautuessa tai osoitteen id:n vaihtuessa.
     fetchGroup(true)
   }, [id])
 
-  // Hakee ryhmän tiedot backendistä.
+  // Hakee yhden ryhmän tiedot backendistä.
   async function fetchGroup(showLoading = false) {
     if (showLoading) {
       setLoading(true)
       setError('')
+      setGroup(null)
     }
 
     try {
       const response = await axios.get(`/api/groups/${id}`)
       setGroup(response.data.group)
+      setError('')
     } catch (requestError) {
       if (requestError.response?.status === 404) {
         setError('Ryhmää ei löytynyt tai sinulla ei ole oikeutta nähdä sitä.')
@@ -59,7 +52,7 @@ function GroupDetailPage() {
     }
   }
 
-  // Näytetään latausteksti, virhe tai ryhmän sisältö tilanteen mukaan.
+  // Valitaan, mitä käyttäjälle näytetään.
   let pageContent
 
   if (loading) {
@@ -69,114 +62,68 @@ function GroupDetailPage() {
   } else if (group === null) {
     pageContent = <Typography>Ryhmän tietoja ei löytynyt.</Typography>
   } else {
+    // Ryhmän varsinainen sisältö.
     pageContent = (
       <>
-        {/* Ryhmän perustiedot ja ylläpitäjälle näkyvä hallintapainike. */}
-        <Paper className="group-detail" sx={{ p: 3 }}>
-          <Stack spacing={1}>
-            <Typography variant="h4" component="h1">
-              {group.name}
-            </Typography>
+        {/* Ryhmän nimi, näkyvyys, rooli ja hallintapainike */}
+        <GroupInfo
+          group={group}
+          onManage={() => setGroupManagementOpen(true)}
+        />
 
-            <Typography>
-              Näkyvyys: {groupVisibilityText(group.visibility)}
-            </Typography>
-
-            <Typography>Roolisi ryhmässä: {group.role}</Typography>
-            
-            {group.role === 'admin' && (
-              <Button
-                variant="contained"
-                onClick={() => setGroupManagementOpen(true)}
-                sx={{ alignSelf: 'flex-start' }}
-              >
-                Hallinnoi ryhmää
-              </Button>
-            )}
-          </Stack>
-        </Paper>
-
-
-        {/* Keskustelu tuodaan erillisestä GroupChat-komponentista. */}
-        <Paper className="group-chat" sx={{ p: 3 }}>
-          <Typography variant="h5" component="h2" gutterBottom>
+        {/* Ryhmän keskustelu */}
+        <Paper className="group-chat">
+          <Typography
+            className="group-chat-title"
+            variant="h5"
+            component="h2"
+          >
             Keskustelu
           </Typography>
 
           <GroupChat groupId={group.id} />
         </Paper>
 
+        {/* Ryhmän jäsenlista */}
+        <GroupMembers members={group.members} />
+        
+        {/* Välitetään ryhmän tunniste ja käyttäjän rooli. */}
+        <GroupMovieLists
+          groupId={group.id}
+          role={group.role}
+        /> 
 
-        {/* map luo listaan yhden jäsenrivin jokaista ryhmän jäsentä kohti. */}
-        <Paper className="members-list" sx={{ p: 3 }}>
-          <Typography variant="h6" component="h2">Jäsenet</Typography>
-          <List>
-            {group.members.map((member) => (
-              <ListItem key={member.id ?? member.username}>
-                <Typography>
-                  {member.username} ({member.role},{' '}
-                  {new Date(member.joined_at).toLocaleString('fi-FI', {
-                    dateStyle: 'short',
-                    timeStyle: 'short'
-                  })}
-                  )
-                </Typography>
-              </ListItem>
-            ))}
-          </List>
-        </Paper>
-
-        {/* Hallintaikkunassa käsitellään liittymispyyntöjä ja kutsuja. */}
-        <Dialog
+        {/* Ryhmän hallintaikkuna */}
+        <GroupManagement
+          group={group}
           open={groupManagementOpen}
           onClose={() => setGroupManagementOpen(false)}
-          fullWidth
-          maxWidth="sm"
-        >
-          <DialogTitle>Ryhmän hallinta</DialogTitle>
-          <DialogContent dividers>
-            <Stack spacing={3}>
-              <GroupJoinRequests
-                groupId={group.id}
-                onMemberAdded={fetchGroup}
-              />
-              {group.role === 'admin' && (
-                <GroupInvitation
-                  groupId={group.id}
-                  visibility={group.visibility}
-                />
-              )}
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setGroupManagementOpen(false)}>
-              Sulje
-            </Button>
-          </DialogActions>
-        </Dialog>
+          onMemberAdded={fetchGroup}
+        />
       </>
     )
   }
 
+  // Sivun lopullinen rakenne.
   return (
     <Container
       component="main"
       className="group-page"
-      maxWidth="md"
-      sx={{ py: 5 }}
+      maxWidth={false}
     >
-      {/* Stack järjestää sivun osat pystysuuntaan tasavälein. */}
-      <Stack spacing={3}>
+      <div className="group-page-layout">
         {pageContent}
-        <Button
-          type="button"
-          variant="contained"
-          onClick={() => navigate('/groups')}
-          sx={{ alignSelf: 'flex-start' }}
-        >
-          Palaa ryhmiin
-        </Button>
-      </Stack>
+
+        <div className="group-back-container">
+          <Button
+            type="button"
+            variant="contained"
+            onClick={() => navigate('/groups')}
+          >
+            Palaa ryhmiin
+          </Button>
+        </div>
+      </div>
     </Container>
   )
 }
