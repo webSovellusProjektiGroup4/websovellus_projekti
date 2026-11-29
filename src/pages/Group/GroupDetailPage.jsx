@@ -113,7 +113,7 @@ function GroupDetailPage() {
         {/* Ryhmän jäsenlista */}
         <GroupMembers
           members={group.members}
-          currentUserId={user.id}
+          currentUserId={user?.id}
           isAdmin={group.role === 'admin'}
           onRemove={removeMember}
           onLeave={leaveGroup}
