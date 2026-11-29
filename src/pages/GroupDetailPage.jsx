@@ -6,6 +6,7 @@ import groupVisibilityText from '../utils/groupVisibilityText.js'
 import GroupInvitation from '../components/GroupInvitation.jsx'
 import GroupChat from '../components/GroupChat.jsx'
 import GroupJoinRequests from '../components/GroupJoinRequests.jsx'
+import { useAuth } from '../providers/AuthProvider.jsx'
 import './GroupDetailPage.css'
 import {
   Alert,
@@ -26,6 +27,7 @@ function GroupDetailPage() {
   // id tulee osoitteen reitistä, esimerkiksi /groups/12.
   const { id } = useParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
 
   // Ryhmän tiedot, lataustila, hallintaikkunan tila ja mahdollinen virhe.
   const [group, setGroup] = useState(null)
@@ -59,6 +61,31 @@ function GroupDetailPage() {
     }
   }
 
+  async function removeMember(memberId) {
+    try {
+      await axios.delete(`/api/groups/${id}/members/${memberId}`)
+      fetchGroup()
+    } catch (requestError) {
+      if (requestError.response?.status === 400) {
+        setError('Ryhmässä täytyy olla vähintään yksi ylläpitäjä.')
+      } else {
+        setError('Jäsenen poistaminen epäonnistui.')
+      }
+    }
+  }
+
+  async function leaveGroup() {
+    try {
+      await axios.delete(`/api/groups/${id}/members/${user.id}`)
+      navigate('/groups')
+    } catch (requestError) {
+      if (requestError.response?.status === 400) {
+        setError('Ryhmässä täytyy olla vähintään yksi ylläpitäjä.')
+      } else {
+        setError('Ryhmästä poistuminen epäonnistui.')
+      }
+    }
+  }
   // Näytetään latausteksti, virhe tai ryhmän sisältö tilanteen mukaan.
   let pageContent
 
@@ -121,6 +148,24 @@ function GroupDetailPage() {
                   })}
                   )
                 </Typography>
+                {group.role === 'admin' && member.id !== user.id && (
+                  <Button
+                    variant="outlined"
+                    color="error"
+                    onClick={() => removeMember(member.id)}
+                  >
+                    Poista jäsen
+                  </Button>
+                )}
+                {member.id === user.id && (
+                  <Button
+                    variant="outlined"
+                    color="error"
+                    onClick={() => leaveGroup()}
+                  >
+                    Poistu ryhmästä
+                  </Button>
+                )}
               </ListItem>
             ))}
           </List>

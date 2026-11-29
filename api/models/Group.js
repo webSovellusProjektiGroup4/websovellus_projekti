@@ -131,6 +131,24 @@ const getGroupMember = async (groupId, userId) => {
   return result.rows[0] ?? null
 }
 
+const removeGroupMember = async (groupId, userId) => {
+  const result = await pool.query(
+    `DELETE FROM group_members WHERE group_id = $1 AND user_id = $2`,
+    [groupId, userId]
+  )
+  return result.rowCount > 0
+}
+
+const countGroupAdmins = async (groupId) => {
+  const result = await pool.query(
+    `SELECT COUNT(*)::int AS admin_count
+     FROM group_members
+     WHERE group_id = $1 AND role = 'admin'`,
+    [groupId]
+  )
+  return result.rows[0].admin_count
+}
+
 const createGroupInvitation = async (groupId, invitedBy, tokenHash, expiresAt) => {
     const client = await pool.connect()
     
@@ -281,4 +299,4 @@ const decideJoinRequest = async (requestId, groupId, status, adminId) => {
 export { createGroup, getGroupsForUser, getGroupForUser, createGroupInvitation, 
   findValidGroupInvitation, addGroupMember, getGroupMember, getGroupMembers, 
   searchPublicGroups, getGroupVisibility, createJoinRequest, getPendingJoinRequests,
-  decideJoinRequest}
+  decideJoinRequest, removeGroupMember, countGroupAdmins }
