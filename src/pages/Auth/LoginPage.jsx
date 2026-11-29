@@ -1,7 +1,7 @@
 
 import { useState } from 'react'
 import './LoginAndRegisterPage.css'
-import { useAuth } from '../providers/AuthProvider.jsx'
+import { useAuth } from '../../providers/AuthProvider.jsx'
 import { useNavigate,useLocation, Link as RouterLink } from 'react-router-dom'
 import { Button, Container, Link, Paper, Stack, TextField, Typography } from '@mui/material'
 

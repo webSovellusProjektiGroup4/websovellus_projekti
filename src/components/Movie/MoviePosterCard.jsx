@@ -10,14 +10,8 @@ const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w342'
 function MoviePosterCard({ movie }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const [overviewOpen, setOverviewOpen] = useState(false)
 
   const openDetails = () => navigate(`/movies/${movie.id}`, { state: { background: location } })
-
-  const openOverview = (e) => {
-    e.stopPropagation()
-    setOverviewOpen(true)
-  }
 
   return (
     <div
@@ -35,24 +29,6 @@ function MoviePosterCard({ movie }) {
         />
       )}
       <h3>{movie.title}</h3>
-
-      <Button type="button" onClick={openOverview} sx={{ mt: 'auto' }}>
-        Kuvaus
-      </Button>
-
-      {overviewOpen && (
-        <div className="movie-overview" onClick={(e) => e.stopPropagation()}>
-          <IconButton
-            aria-label="Sulje"
-            size="small"
-            onClick={() => setOverviewOpen(false)}
-            sx={{ position: 'sticky', top: 0, alignSelf: 'flex-end', color: 'inherit' }}
-          >
-            <CloseIcon />
-          </IconButton>
-          <Typography>{movie.overview || 'Ei kuvausta.'}</Typography>
-        </div>
-      )}
     </div>
   )
 }

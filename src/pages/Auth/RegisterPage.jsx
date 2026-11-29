@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom'
 import { Alert, Button, Container, Link, Paper, Stack, TextField, Typography } from '@mui/material'
-import { useAuth } from '../providers/AuthProvider.jsx'
+import { useAuth } from '../../providers/AuthProvider.jsx'
 
 function RegisterPage() {
   const navigate = useNavigate()

@@ -3,11 +3,11 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 
-import GroupInfo from '../components/groups/GroupInfo.jsx'
-import GroupMembers from '../components/groups/GroupMembers.jsx'
-import GroupManagement from '../components/groups/GroupManagement.jsx'
-import GroupChat from '../components/groups/GroupChat.jsx'
-import GroupMovieLists from '../components/groups/GroupMovieLists.jsx'
+import GroupInfo from '../../components/Group/GroupInfo.jsx'
+import GroupMembers from '../../components/Group/GroupMembers.jsx'
+import GroupManagement from '../../components/Group/GroupManagement.jsx'
+import GroupChat from '../../components/Group/GroupChat/GroupChat.jsx'
+import GroupMovieLists from '../../components/Group/GroupMovieLists.jsx'
 
 
 import { Alert, Button, Container, Paper, Typography } from '@mui/material'

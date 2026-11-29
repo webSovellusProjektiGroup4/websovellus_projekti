@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
-import './LoginAndRegisterPage.css'
+import '../Auth/LoginAndRegisterPage.css'
 import {
   Alert,
   Button,

@@ -1,7 +1,7 @@
 
 import { Link } from 'react-router-dom'
-import { useAuth } from '../providers/AuthProvider.jsx'
-import useMovieLists from '../hooks/useMovieLists.js'
+import { useAuth } from '../../providers/AuthProvider.jsx'
+import useMovieLists from '../../hooks/useMovieLists.js'
 
 import {
   Alert,
@@ -14,8 +14,8 @@ import {
   Typography
 } from '@mui/material'
 
-import CreateMovieListForm from '../components/movielist/CreateMovieListForm.jsx'
-import MovieListItem from '../components/movielist/MovieListItem.jsx'
+import CreateMovieListForm from '../../components/Movielist/CreateMovieListForm.jsx'
+import MovieListItem from '../../components/Movielist/MovieListItem.jsx'
 
 function MovieListsPage() {
   const { user, loading } = useAuth()

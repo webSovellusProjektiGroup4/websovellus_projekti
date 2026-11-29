@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import groupVisibilityText from '../utils/groupVisibilityText.js'
-import { useAuth } from '../providers/AuthProvider.jsx'
-import CreateGroupButton from '../components/groups/CreateGroupButton.jsx'
+import groupVisibilityText from '../../utils/groupVisibilityText.js'
+import { useAuth } from '../../providers/AuthProvider.jsx'
+import CreateGroupButton from '../../components/Group/CreateGroupButton.jsx'
 import {
   Alert,
   Button,
@@ -184,7 +184,7 @@ function GroupsPage() { //  Määritellään komponentti, joka näyttää käytt
               {publicError}
             </Alert>
           )}
-           {/* Tulokset näytetään vasta ensimmäisen haun jälkeen. */}
+          {/* Tulokset näytetään vasta ensimmäisen haun jälkeen. */}
           {publicGroups !== undefined && (
             publicGroups.length === 0 ? (
               <Typography sx={{ mt: 2 }}>
