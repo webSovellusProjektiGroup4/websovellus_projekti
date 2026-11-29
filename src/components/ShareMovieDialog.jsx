@@ -16,7 +16,7 @@ import {
   TextField,
   Typography
 } from '@mui/material'
-import MovieSearch from './MovieSearch'
+import MovieSearch from './movies/MovieSearch'
 
 const POSTER_BASE_URL = 'https://image.tmdb.org/t/p/w92'
 
