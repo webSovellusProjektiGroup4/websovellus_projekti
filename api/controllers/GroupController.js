@@ -1,26 +1,21 @@
-<<<<<<< Updated upstream
-import { createGroup, getGroupsForUser, getGroupForUser, createGroupInvitation,
-   getGroupMember, searchPublicGroups, getGroupMembers, addGroupMember, 
-   findValidGroupInvitation, getGroupVisibility, createJoinRequest, getPendingJoinRequests,
-  decideJoinRequest, removeGroupMember, countGroupAdmins } from '../models/Group.js'
-=======
-import { 
-    createGroup,
-    getGroupsForUser,
-    getGroupForUser,
-    createGroupInvitation,
-    getGroupMember,
-    searchPublicGroups, 
-    getGroupMembers, 
-    addGroupMember, 
-    findValidGroupInvitation, 
-    getGroupVisibility, 
-    createJoinRequest, 
-    getPendingJoinRequests,
-    decideJoinRequest } 
-    from '../models/Group.js'
+import {
+  createGroup,
+  getGroupsForUser,
+  getGroupForUser,
+  createGroupInvitation,
+  getGroupMember,
+  searchPublicGroups,
+  getGroupMembers,
+  addGroupMember,
+  findValidGroupInvitation,
+  getGroupVisibility,
+  createJoinRequest,
+  getPendingJoinRequests,
+  decideJoinRequest,
+  removeGroupMember,
+  countGroupAdmins
+} from '../models/Group.js'
 
->>>>>>> Stashed changes
 import crypto from 'node:crypto'
 
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex')
@@ -323,24 +318,16 @@ const removeGroupMemberController = async (req, res, next) => {
 
     
 
-<<<<<<< Updated upstream
-export { createGroupController, getGroupsController, 
-  getGroupController, createGroupInvitationController ,
-  createMemberWithGroupInvitationLinkController, searchPublicGroupsController,
-  joinPublicGroupController, approveJoinRequestController, rejectJoinRequestController,
-  getJoinRequestsController, removeGroupMemberController
-}
-=======
-export { 
-  createGroupController, 
-  getGroupsController, 
-  getGroupController, 
-  createGroupInvitationController ,
-  createMemberWithGroupInvitationLinkController, 
+export {
+  createGroupController,
+  getGroupsController,
+  getGroupController,
+  createGroupInvitationController,
+  createMemberWithGroupInvitationLinkController,
   searchPublicGroupsController,
-  joinPublicGroupController, 
-  approveJoinRequestController, 
+  joinPublicGroupController,
+  approveJoinRequestController,
   rejectJoinRequestController,
-  getJoinRequestsController
+  getJoinRequestsController,
+  removeGroupMemberController
 }
->>>>>>> Stashed changes
