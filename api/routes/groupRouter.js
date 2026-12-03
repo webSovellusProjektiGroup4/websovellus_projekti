@@ -27,8 +27,6 @@ import {
   deleteGroupMovieListController
 } from '../controllers/GroupMovieListController.js'
 
-import optionalAuth from '../middleware/optionalAuth.js'
-
 const router = Router()
 
 router.get('/', requireAuth, getGroupsController)
