@@ -1,8 +1,19 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
-import { Alert, Button, Paper, Stack, Typography } from '@mui/material'
 import CreateMovieListDialog from './movielist/CreateMovieListDialog.jsx'
 import GroupMovieListCard from './movielist/GroupMovieListCard.jsx'
+import {
+  Alert,
+  Button,
+  Paper,
+  Stack,
+  Typography,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions
+} from '@mui/material'
 
 // Ryhmän kaikkien listojen ja avoimen listan tietojen omistaja.
 // Varsinaiset listakortit, elokuvahaku ja luonti-ikkuna ovat erillisiä komponentteja.
@@ -17,6 +28,7 @@ function GroupMovieLists({ groupId, role }) {
   const [listItems, setListItems] = useState([])
   const [itemsLoading, setItemsLoading] = useState(false)
   const [itemsError, setItemsError] = useState('')
+  const [listToDelete, setListToDelete] = useState(null)
   
   const [refreshVersion, setRefreshVersion] = useState(0)
   const [activeAction, setActiveAction] = useState(false)
@@ -117,24 +129,42 @@ function GroupMovieLists({ groupId, role }) {
     }
   }
 
-  async function handleDeleteList(listId) {
-    if (role !== 'admin' || activeAction) return
-    if (!window.confirm('Haluatko varmasti poistaa koko elokuvalistan?')) return
 
-    setActiveAction(true)
-    try {
-      await axios.delete(`/api/groups/${groupId}/lists/${listId}`)
-      setLists((previous) => previous.filter((list) => list.id !== listId))
-      if (selectedListId === listId) {
-        setSelectedListId(null)
-        setListItems([])
-      }
-    } catch (error) {
-      window.alert(error.response?.data?.error || 'Elokuvalistan poistaminen epäonnistui.')
-    } finally {
-      setActiveAction(false)
+
+  // Suorittaa listan poistamisen vasta vahvistuksen jälkeen.
+async function handleDeleteList(listId) {
+  if (role !== 'admin' || activeAction) return
+
+  setActiveAction(true)
+
+  try {
+    await axios.delete(`/api/groups/${groupId}/lists/${listId}`)
+
+    // Poistetaan lista Reactin muistista.
+    setLists((previous) =>
+      previous.filter((list) => list.id !== listId)
+    )
+
+    // Jos poistettu lista oli avattuna, tyhjennetään sen tiedot.
+    if (selectedListId === listId) {
+      setSelectedListId(null)
+      setListItems([])
     }
+
+    // Suljetaan vahvistusikkuna.
+    setListToDelete(null)
+
+  } catch (error) {
+    window.alert(
+      error.response?.data?.error ||
+      'Elokuvalistan poistaminen epäonnistui.'
+    )
+  } finally {
+    setActiveAction(false)
   }
+}
+
+
 
   return (
     <Paper sx={{ p: 3 }}>
@@ -161,7 +191,11 @@ function GroupMovieLists({ groupId, role }) {
             role={role}
             open={selectedListId === list.id}
             onToggle={() => setSelectedListId((current) => current === list.id ? null : list.id)}
-            onDelete={() => handleDeleteList(list.id)}
+            onDelete={() => {
+                if (role !== 'admin' || activeAction) return
+
+                setListToDelete(list.id)
+              }}
             items={selectedListId === list.id ? listItems : []}
             loading={itemsLoading}
             error={itemsError}
@@ -179,6 +213,41 @@ function GroupMovieLists({ groupId, role }) {
         onClose={() => setCreateDialogOpen(false)}
         onCreated={handleListCreated}
       />
+
+      {/* Listan poistamisen vahvistusikkuna */}
+      <Dialog
+        open={listToDelete !== null}
+        onClose={() => {
+          if (!activeAction) setListToDelete(null)
+        }}
+      >
+        <DialogTitle>Poistetaanko elokuvalista?</DialogTitle>
+
+        <DialogContent>
+          <DialogContentText>
+            Haluatko varmasti poistaa tämän elokuvalistan?
+            Toimintoa ei voi peruuttaa.
+          </DialogContentText>
+        </DialogContent>
+
+        <DialogActions>
+          <Button
+            onClick={() => setListToDelete(null)}
+            disabled={activeAction}
+          >
+            Peruuta
+          </Button>
+
+          <Button
+            color="error"
+            variant="contained"
+            disabled={activeAction}
+            onClick={() => handleDeleteList(listToDelete)}
+          >
+            Poista lista
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Paper>
   )
 }
