@@ -1,0 +1,617 @@
+import { useEffect, useState, useMemo  } from 'react'
+import axios from 'axios'
+import { Alert, Button, Paper, Stack, TextField, Typography, MenuItem } from '@mui/material'
+import { useLocation, useNavigate } from 'react-router-dom'
+import StarRating from '../Reusables/StarRating.jsx'
+
+// Komponentti saa ryhm├ñn tunnisteen GroupDetailPagelta
+function GroupMovieLists({ groupId, role }) {
+
+  const [selectedListId, setSelectedListId] = useState(null)
+  const [listItems, setListItems] = useState([])
+  const [sortBy, setSortBy] = useState('rating')
+
+  const [movieSearch, setMovieSearch] = useState('')
+  const [searchResults, setSearchResults] = useState([])
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [visibleMovies, setVisibleMovies] = useState(4)
+
+  const [lists, setLists] = useState([])
+  const [loadingLists, setLoadingLists] = useState(true)
+  const [loadError, setLoadError] = useState('')
+
+  const [name, setName] = useState('')
+
+  // Kertoo, onko listan tallentaminen parhaillaan k├ñynniss├ñ.
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const openDetails = (tmdbId) => navigate(`/movies/${tmdbId}`, { state: { background: location } })
+
+  const sortedItems  = useMemo(() => {
+    const copy = [...listItems]
+    switch (sortBy) {
+
+      case 'rating':
+        return copy.sort((a, b) => Number(b.average_rating ?? 0) - Number(a.average_rating ?? 0) || b.rating_count - a.rating_count)
+      case 'count':
+        return copy.sort((a, b) => b.rating_count - a.rating_count)
+      case 'mine':
+        return copy.sort((a, b) => (b.my_rating ?? 0) - (a.my_rating ?? 0))
+      case 'newest':
+        return copy.sort((a, b) => new Date(b.added_at) - new Date(a.added_at))
+      case 'title':
+        return copy.sort((a, b) => a.title.localeCompare(b.title, 'fi'))
+      case 'year':
+        return copy.sort((a, b) => (b.release_date ?? '').localeCompare(a.release_date ?? ''))
+      default:
+        return copy
+
+    }
+  }, [listItems, sortBy ])
+
+  // Hae listat ryhm├ñst├ñ
+  useEffect(() => {
+
+    // Est├ñ├ñ vanhentuneen pyynn├Ân tulosten k├ñytt├ñmisen.
+    let cancelled = false
+
+    async function fetchLists() {
+
+      setLoadingLists(true)
+      setLoadError('')
+
+      try {
+        const response = await axios.get(
+          `/api/groups/${groupId}/lists`
+        )
+        if (!cancelled) {
+          setLists(response.data.lists)
+        }
+      } catch (requestError) {
+        if (!cancelled) {
+          setLoadError('Ryhm├ñn listojen hakeminen ep├ñonnistui.')
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingLists(false)
+        }
+      }
+    }
+    fetchLists()
+
+    // Siivotaan vanha haku, jos komponentti poistuutai ryhm├ñn tunniste vaihtuu.
+    return () => {
+      cancelled = true
+    }
+
+  }, [groupId])
+
+  // T├ñm├ñ funktio suoritetaan ko k├ñytt├ñj├ñ l├ñhett├ñ├ñ lomakkeen
+  async function createList(event) {
+
+    // Estet├ñ├ñn selaimen oletustoiminto joka latais sivun uudelleen.
+    event.preventDefault()
+
+    // Poistetaan ylim├ñ├ñr├ñset v├ñlily├Ânnit.
+    const cleanName = name.trim()
+
+    // Estet├ñ├ñn tyhj├ñn listan nimen l├ñhett├ñminen.
+    if (cleanName === '') {
+      setError('Anna listalle nimi.')
+      return
+    }
+
+    setSaving(true)
+    setError('')
+    setSuccess('')
+
+    try {
+      const response = await axios.post(
+        `/api/groups/${groupId}/lists`,
+        { name: cleanName }
+      )
+      setLists((previousLists) => [ // previousLists tarkoittaa aiemmin tallennettuja listoja.
+        response.data.list,
+        ...previousLists
+      ])
+
+      setSuccess(`Lista "${response.data.list.name}" luotiin!`)
+
+      setName('') // Tyhjennet├ñ├ñn lomake onnistuneen tallennuksen j├ñlkeen.
+
+    } catch (requestError) {
+      const serverError = requestError.response?.data?.error // Haetaan virheilmoitus backendist├ñ, jos sellainen on.
+
+      setError(
+        typeof serverError === 'string'
+          ? serverError // Jos virheilmoitus on merkkijono, n├ñytet├ñ├ñn se.
+          : 'Listan luominen ep├ñonnistui.'
+      )
+
+    } finally {
+
+      // Tallennus p├ñ├ñttyy riippumatta siit├ñ, onnistuiko se.
+      setSaving(false)
+    }
+  }
+
+  async function openList(listId) {
+
+    // Nollataan elokuvahaku aina, kun listaa klikataan.
+    setVisibleMovies(4)
+    setSearchOpen(false)
+    setSearchResults([])
+    setMovieSearch('')
+
+    // Jos k├ñytt├ñj├ñ klikkaa jo avattua listaa,
+    // suljetaan lista.
+    if (selectedListId === listId) {
+      setSelectedListId(null)
+      setListItems([])
+      return
+    }
+
+    // Tallennetaan valitun listan tunniste.
+    setSelectedListId(listId)
+
+    // Tyhjennet├ñ├ñn edellisen listan elokuvat.
+    setListItems([])
+
+    try {
+    // Pyydet├ñ├ñn backendilt├ñ valitun listan elokuvat.
+      const response = await axios.get(
+        `/api/groups/${groupId}/lists/${listId}/items`
+      )
+
+      // Tallennetaan haetut elokuvat Reactin tilaan.
+      setListItems(response.data.items)
+
+    } catch (error) {
+      console.error('Elokuvien hakeminen ep├ñonnistui:', error)
+    }
+  }
+
+  // Hakee elokuvia niiden nimell├ñ.
+  async function searchMovies() {
+
+    // Ei haeta mit├ñ├ñn, jos hakukentt├ñ on tyhj├ñ.
+    if (movieSearch.trim() === '') {
+      return
+    }
+
+    try {
+    // K├ñytet├ñ├ñn samaa API-reitti├ñ kuin etusivulla.
+      const response = await axios.get('/api/movies/search', {
+        params: { query: movieSearch }
+      })
+
+      // Tallennetaan hakutulokset Reactin tilaan.
+      setSearchResults(response.data.results)
+
+    } catch (error) {
+      console.error('Elokuvien hakeminen ep├ñonnistui:', error)
+      alert('Elokuvien hakeminen ep├ñonnistui.')
+    }
+  }
+
+  // Lis├ñ├ñ k├ñytt├ñj├ñn valitseman elokuvan ryhm├ñn listalle.
+  async function addMovie(movie) {
+
+    try {
+    // L├ñhetet├ñ├ñn valitun elokuvan TMDB-tunniste backendille.
+      await axios.post(
+        `/api/groups/${groupId}/lists/${selectedListId}/items`,
+        { tmdbId: movie.id }
+      )
+
+      // Haetaan listan elokuvat uudelleen.
+      const response = await axios.get(
+        `/api/groups/${groupId}/lists/${selectedListId}/items`
+      )
+
+      // P├ñivitet├ñ├ñn listan sis├ñlt├Â.
+      setListItems(response.data.items)
+
+      // Tyhjennet├ñ├ñn hakutulokset ja hakukentt├ñ.
+      setSearchResults([])
+      setMovieSearch('')
+
+    } catch (error) {
+      console.error('Elokuvan lis├ñ├ñminen ep├ñonnistui:', error)
+
+      alert(
+        error.response?.data?.error ||
+      'Elokuvan lis├ñ├ñminen ep├ñonnistui.'
+      )
+    }
+  }
+
+  // Arvioi ryhm├ñlistan elokuva.
+  async function rateMovie(itemId, rating) {
+
+    try {
+    // L├ñhetet├ñ├ñn rating.
+      await axios.put(
+        `/api/groups/${groupId}/lists/${selectedListId}/items/${itemId}/rating`,
+        {  rating }
+      )
+
+      // Haetaan listan elokuvat uudelleen.
+      const response = await axios.get(
+        `/api/groups/${groupId}/lists/${selectedListId}/items`
+      )
+
+      // P├ñivitet├ñ├ñn listan sis├ñlt├Â.
+      setListItems(response.data.items)
+
+    } catch (error) {
+      console.error('Elokuvan arviointi ep├ñonnistui:', error)
+
+      alert(
+        error.response?.data?.error ||
+      'Elokuvan arviointi ep├ñonnistui.'
+      )
+    }
+  }
+
+  // Poistaa elokuvan ryhm├ñn elokuvalistalta.
+  async function removeMovie(itemId) {
+
+    // Varmistetaan, ett├ñ k├ñytt├ñj├ñ haluaa poistaa elokuvan.
+    const confirmed = window.confirm('Haluatko varmasti poistaa t├ñm├ñn elokuvan listalta?')
+
+    // Jos k├ñytt├ñj├ñ valitsee Peruuta, lopetetaan.
+    if (!confirmed) {
+      return
+    }
+
+    try {
+    // L├ñhetet├ñ├ñn poistopyynt├Â backendille.
+      await axios.delete(
+        `/api/groups/${groupId}/lists/${selectedListId}/items/${itemId}`
+      )
+
+      // Poistetaan elokuva my├Âs Reactin n├ñkyv├ñst├ñ listasta.
+      setListItems((previousItems) =>
+        previousItems.filter((item) => item.id !== itemId)
+      )
+
+    } catch (error) {
+      console.error('Elokuvan poistaminen ep├ñonnistui:', error)
+
+      alert(
+        error.response?.data?.error ||
+      'Elokuvan poistaminen ep├ñonnistui.'
+      )
+    }
+  }
+
+  // Poistaa kokonaisen ryhm├ñn elokuvalistan.
+  async function deleteList(listId) {
+
+    // Varmistetaan k├ñytt├ñj├ñlt├ñ, haluaako h├ñn poistaa listan.
+    const confirmed = window.confirm(
+      'Haluatko varmasti poistaa koko elokuvalistan?'
+    )
+
+    // Jos k├ñytt├ñj├ñ peruuttaa, mit├ñ├ñn ei tehd├ñ.
+    if (!confirmed) {
+      return
+    }
+
+    try {
+    // L├ñhetet├ñ├ñn poistopyynt├Â backendille.
+      await axios.delete(`/api/groups/${groupId}/lists/${listId}`)
+
+      // Poistetaan lista Reactin n├ñkyv├ñst├ñ listauksesta.
+      setLists((previousLists) =>
+        previousLists.filter((list) => list.id !== listId)
+      )
+
+      // Jos poistettu lista oli avoinna, suljetaan se.
+      if (selectedListId === listId) {
+        setSelectedListId(null)
+        setListItems([])
+        setSearchOpen(false)
+        setSearchResults([])
+        setMovieSearch('')
+      }
+
+    } catch (error) {
+      console.error('Elokuvalistan poistaminen ep├ñonnistui:', error)
+
+      alert(
+        error.response?.data?.error ||
+      'Elokuvalistan poistaminen ep├ñonnistui.'
+      )
+    }
+  }
+
+  return (
+    <Paper sx={{ p: 3 }}>
+      <Stack spacing={2}>
+
+        <Typography variant="h5" component="h2">
+          Ryhm├ñn elokuvalistat
+        </Typography>
+
+        {/* N├ñytet├ñ├ñn latausviesti, jos tietoja haetaan. */}
+        {loadingLists && (
+          <Typography>Haetaan elokuvalistoja...</Typography>
+        )}
+
+        {/* N├ñytet├ñ├ñn virheviesti, jos hakeminen ep├ñonnistui. */}
+        {!loadingLists && loadError && (
+          <Alert severity="error">{loadError}</Alert>
+        )}
+
+        {/* N├ñytet├ñ├ñn ilmoitus, jos listoja ei ole. */}
+        {!loadingLists && !loadError && lists.length === 0 && (
+          <Typography>
+            Ryhm├ñlle ei ole viel├ñ luotu elokuvalistoja.
+          </Typography>
+        )}
+
+        {/* N├ñytet├ñ├ñn elokuvalistat, jos niit├ñ l├Âytyy. */}
+        {!loadingLists && !loadError && lists.length > 0 && (
+          <Stack spacing={1}>
+
+            {lists.map((list) => (
+              <Paper
+                key={list.id}
+                variant="outlined"
+                sx={{ p: 2 }}
+              >
+
+                {/* Listan otsikko ja yll├ñpit├ñj├ñn poistopainike */}
+                <Stack direction="row" spacing={1} alignItems="center">
+
+                  {/* Listan avaaminen ja sulkeminen */}
+                  <Button
+                    onClick={() => openList(list.id)}
+                    sx={{ justifyContent: 'space-between', flex: 1 }}
+                  >
+                    {list.name}
+                    {selectedListId === list.id ? 'Ôû▓' : 'Ôû╝'}
+                  </Button>
+
+                  {/* Vain admin voi poistaa listan */}
+                  {role === 'admin' && (
+                    <Button
+                      color="error"
+                      variant="outlined"
+                      size="small"
+                      onClick={() => deleteList(list.id)}
+                    >
+                      Poista lista
+                    </Button>
+                  )}
+
+                </Stack>
+
+                {/* N├ñytet├ñ├ñn lis├ñteksti vain valitulle listalle. */}
+                {selectedListId === list.id && (
+                  <Stack spacing={1} sx={{ mt: 2 }}>
+
+                    {/* Painike avaa ja sulkee elokuvahaun. */}
+                    <Button
+                      variant="outlined"
+                      onClick={() => {
+                        setSearchOpen(!searchOpen)
+                        setSearchResults([])
+                        setMovieSearch('')
+                        setVisibleMovies(4)
+                      }}
+                    >
+
+                      {searchOpen ? 'Sulje elokuvahaku' : 'Hae ja lis├ñ├ñ elokuvia'}
+                    </Button>
+                    {/* Kentt├ñ, johon k├ñytt├ñj├ñ kirjoittaa elokuvan TMDB-tunnisteen. */}
+                    {searchOpen && (
+                      <Stack spacing={2}>
+
+                        <TextField
+                          label="Hae elokuvaa nimell├ñ"
+                          placeholder="Esim. Batman"
+                          value={movieSearch}
+                          onChange={(event) => setMovieSearch(event.target.value)}
+                          size="small"
+                        />
+
+                        <Button variant="contained" onClick={(event) => {
+                          event.stopPropagation()
+                          searchMovies()
+                        }}>
+                          Hae elokuvia
+                        </Button>
+
+                        {/* N├ñytet├ñ├ñn haetut elokuvat kortteina. */}
+                        {searchResults.slice(0, visibleMovies).map((movie) => (
+
+                          <Paper key={movie.id}
+                            variant="outlined"
+                            sx={{ p: 2 }}
+                          >
+
+                            <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+                              {/* Elokuvan juliste */}
+                              {movie.poster_path && (
+                                <img
+                                  src={`https://image.tmdb.org/t/p/w185${movie.poster_path}`}
+                                  alt={movie.title}
+                                  style={{
+                                    width: 65,
+                                    borderRadius: 5
+                                  }}
+                                />
+                              )}
+
+                              {/* Elokuvan nimi, vuosi ja lis├ñyspainike */}
+                              <Stack spacing={1} sx={{ flex: 1 }}>
+
+                                <Typography fontWeight="bold">
+                                  {movie.title}
+                                </Typography>
+
+                                <Typography variant="body2" color="text.secondary">
+                                  {movie.release_date?.slice(0, 4)}
+                                </Typography>
+
+                                <Button
+                                  variant="outlined"
+                                  size="small"
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    addMovie(movie)
+                                  }}
+                                >
+                                  Lis├ñ├ñ listalle
+                                </Button>
+
+                              </Stack>
+
+                            </Stack>
+
+                          </Paper>
+
+                        ))}
+
+                        {/* N├ñytet├ñ├ñn painike vain, jos hakutuloksia on viel├ñ piilossa. */}
+                        {searchResults.length > visibleMovies && (
+                          <Button
+                            variant="outlined"
+                            onClick={() => setVisibleMovies(visibleMovies + 4)}
+                          >
+                            Katsele lis├ñ├ñ elokuvia
+                          </Button>
+                        )}
+                      </Stack>
+                    )}
+
+                    <TextField select size="small" label="J├ñrjest├ñ" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                      <MenuItem value="rating">Paras arvio</MenuItem>
+                      <MenuItem value="count">Eniten arvioita</MenuItem>
+                      <MenuItem value="mine">Omat arviot</MenuItem>
+                      <MenuItem value="newest">Viimeksi lis├ñtty</MenuItem>
+                      <MenuItem value="title">Otsikko</MenuItem>
+                      <MenuItem value="year">Uusin elokuva</MenuItem>
+                    </TextField>
+
+                    {listItems.length === 0 && (
+                      <Typography>Listalla ei ole elokuvia.</Typography>
+                    )}
+
+                    {/* N├ñytet├ñ├ñn elokuvat pienin├ñ kortteina. */}
+                    {sortedItems.map((item) => (
+                      <Paper key={item.id} variant="outlined"
+                        sx={{ p: 1, cursor: 'pointer', '&:hover': { bgcolor: 'action.hover' }  }}
+                        onClick={() => openDetails(item.tmdb_id)}
+                      >
+                        <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+
+                          {/* Elokuvan juliste */}
+                          {item.poster_path && (
+                            <img
+                              src={`https://image.tmdb.org/t/p/w185${item.poster_path}`}
+                              alt={item.title}
+                              style={{
+                                width: 65,
+                                borderRadius: 5
+                              }}
+                            />
+                          )}
+
+                          {/* Elokuvan nimi ja julkaisuvuosi */}
+                          <Stack spacing={0.5} sx={{ flex: 1 }}>
+
+                            <Typography fontWeight="bold">
+                              {item.title}
+                            </Typography>
+
+                            <Typography variant="body2" color="text.secondary">
+                              {item.release_date?.slice(0, 4)}
+                            </Typography>
+                            {/* Ryhm├ñn keskiarvo */}
+                            {item.rating_count > 0 ? (
+                              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                                <StarRating value={Number(item.average_rating)} readOnly size="small" />
+                                <Typography variant="body2">({item.rating_count})</Typography>
+                              </Stack>
+                            ) : (
+                              <Typography variant="body2">Ei arvioita</Typography>
+                            )}
+
+                            {/* K├ñytt├ñj├ñn oma arvio */}
+                            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                              <Typography variant="body2">Oma arvio:</Typography>
+                              <StarRating value={item.my_rating} onChange={(value) => rateMovie(item.id, value)} size="small" />
+                            </Stack>
+
+                          </Stack>
+
+                          {/* Poistopainike n├ñkyy vain ryhm├ñn yll├ñpit├ñj├ñlle. */}
+                          {role === 'admin' && (
+                            <Button
+                              color="error"
+                              variant="outlined"
+                              size="small"
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                removeMovie(item.id)
+                              }}
+                            >
+                              Poista
+                            </Button>
+                          )}
+
+                        </Stack>
+
+                      </Paper>
+
+                    ))}
+
+                  </Stack>
+                )}
+
+              </Paper>
+            ))}
+          </Stack>
+        )}
+
+        {/* Lomake uuden listan luomiseen */}
+        <Stack component="form" onSubmit={createList} spacing={2}>
+
+          <TextField
+            label="Uuden listan nimi"
+            placeholder="Esim. Parhaat kauhuelokuvat"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            slotProps={{ htmlInput: { maxLength: 100 } }}
+            required
+          />
+
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={saving}
+          >
+            {saving ? 'Tallennetaan...' : 'Luo lista'}
+          </Button>
+
+        </Stack>
+
+        {/* N├ñytet├ñ├ñn viestit vain silloin, kun niit├ñ on. */}
+        {error && <Alert severity="error">{error}</Alert>}
+        {success && <Alert severity="success">{success}</Alert>}
+
+      </Stack>
+    </Paper>
+  )
+}
+
+export default GroupMovieLists

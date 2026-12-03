@@ -17,6 +17,7 @@ function GroupMovieLists({ groupId, role }) {
   const [listItems, setListItems] = useState([])
   const [itemsLoading, setItemsLoading] = useState(false)
   const [itemsError, setItemsError] = useState('')
+  
   const [refreshVersion, setRefreshVersion] = useState(0)
   const [activeAction, setActiveAction] = useState(false)
 

@@ -1,4 +1,5 @@
 import { Router } from 'express'
+<<<<<<< Updated upstream
 import { createGroupController, getGroupController, getGroupsController, createGroupInvitationController,
   createMemberWithGroupInvitationLinkController, searchPublicGroupsController,
   joinPublicGroupController, getJoinRequestsController, approveJoinRequestController,
@@ -6,6 +7,33 @@ import { createGroupController, getGroupController, getGroupsController, createG
 } from '../controllers/GroupController.js'
 import requireAuth from '../middleware/requireAuth.js'
 import { rateGroupMovieListItemController, createGroupMovieListController, getGroupMovieListsController, getGroupMovieListItemsController, addGroupMovieListItemController, removeGroupMovieListItemController, deleteGroupMovieListController } from '../controllers/GroupMovieListController.js'
+=======
+
+import {
+     createGroupController, 
+     getGroupController, 
+     getGroupsController, 
+     createGroupInvitationController,
+     createMemberWithGroupInvitationLinkController, 
+     searchPublicGroupsController,
+     joinPublicGroupController, 
+     getJoinRequestsController, 
+     approveJoinRequestController, 
+     rejectJoinRequestController,
+     }from '../controllers/GroupController.js'
+
+import requireAuth from '../middleware/requireAuth.js'
+
+import { 
+     createGroupMovieListController, 
+     getGroupMovieListsController, 
+     getGroupMovieListItemsController, 
+     addGroupMovieListItemController, 
+     removeGroupMovieListItemController, 
+     deleteGroupMovieListController
+     }from '../controllers/GroupMovieListController.js'
+
+>>>>>>> Stashed changes
 import optionalAuth from '../middleware/optionalAuth.js'
 
 const router = Router()

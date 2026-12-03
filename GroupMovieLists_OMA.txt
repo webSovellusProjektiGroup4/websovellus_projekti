@@ -1,0 +1,151 @@
+import { useEffect, useState } from 'react'
+import axios from 'axios'
+import { Alert, Button, Paper, Stack, Typography } from '@mui/material'
+import CreateMovieListDialog from './movielist/CreateMovieListDialog.jsx'
+import GroupMovieListCard from './movielist/GroupMovieListCard'
+
+// P├ñ├ñkomponentti hallinnoi ryhm├ñn listoja ja valittua listaa.
+function GroupMovieLists({ groupId, role }) {
+
+  const [lists, setLists] = useState([])
+  const [loadingLists, setLoadingLists] = useState(true)
+  const [loadError, setLoadError] = useState('')
+
+  const [success, setSuccess] = useState('')
+  const [createDialogOpen, setCreateDialogOpen] = useState(false)
+  const [selectedListId, setSelectedListId] = useState(null)
+  const [listItems, setListItems] = useState([])
+  const [itemsLoading, setItemsLoading] = useState(false)
+  const [itemsError, setItemsError] = useState('')
+  const [refreshVersion, setRefreshVersion] = useState(0)
+
+  // Haetaan ryhm├ñn listat ryhm├ñn vaihtuessa.
+  useEffect(() => {
+
+    let cancelled = false
+    setLoadingLists(true)
+    setLoadError('')
+    setLists([])
+    setSelectedListId(null)
+
+    axios.get(`/api/groups/${groupId}/lists`)
+      .then((response) => {
+        if (!cancelled) setLists(response.data.lists)
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError('Ryhm├ñn listojen hakeminen ep├ñonnistui.')
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingLists(false)
+      })
+
+    return () => { cancelled = true }
+  }, [groupId])
+
+  // Haetaan avoimen listan elokuvat. Suljettu lista ei tee pyynt├Â├ñ.
+  useEffect(() => {
+    
+    let cancelled = false
+    setListItems([])
+    setItemsError('')
+
+    if (selectedListId === null) {
+      setItemsLoading(false)
+      return
+    }
+
+    setItemsLoading(true)
+    axios.get(`/api/groups/${groupId}/lists/${selectedListId}/items`)
+      .then((response) => {
+        if (!cancelled) setListItems(response.data.items)
+      })
+      .catch(() => {
+        if (!cancelled) setItemsError('Listan elokuvien hakeminen ep├ñonnistui.')
+      })
+      .finally(() => {
+        if (!cancelled) setItemsLoading(false)
+      })
+
+    return () => { cancelled = true }
+  }, [groupId, selectedListId, refreshVersion])
+
+  function handleListCreated(newList) {
+    setLists((previous) => [newList, ...previous])
+    setSuccess(`Lista "${newList.name}" luotiin!`)
+  }
+
+  async function handleAddMovie(listId, movie) {
+    await axios.post(`/api/groups/${groupId}/lists/${listId}/items`, {
+      tmdbId: movie.id
+    })
+    // Sama lista ladataan uudelleen backendist├ñ.
+    setRefreshVersion((version) => version + 1)
+  }
+
+  async function handleRemoveMovie(listId, itemId) {
+    if (!window.confirm('Haluatko varmasti poistaa t├ñm├ñn elokuvan listalta?')) return
+
+    try {
+      await axios.delete(`/api/groups/${groupId}/lists/${listId}/items/${itemId}`)
+      setListItems((previous) => previous.filter((item) => item.id !== itemId))
+    } catch (error) {
+      window.alert(error.response?.data?.error || 'Elokuvan poistaminen ep├ñonnistui.')
+    }
+  }
+
+  async function handleDeleteList(listId) {
+    if (!window.confirm('Haluatko varmasti poistaa koko elokuvalistan?')) return
+
+    try {
+      await axios.delete(`/api/groups/${groupId}/lists/${listId}`)
+      setLists((previous) => previous.filter((list) => list.id !== listId))
+      if (selectedListId === listId) setSelectedListId(null)
+    } catch (error) {
+      window.alert(error.response?.data?.error || 'Elokuvalistan poistaminen ep├ñonnistui.')
+    }
+  }
+
+  return (
+    <Paper sx={{ p: 3 }}>
+      <Stack spacing={2}>
+        <Typography variant="h5" component="h2">Ryhm├ñn elokuvalistat</Typography>
+
+        <Button variant="contained" onClick={() => setCreateDialogOpen(true)}>
+          + Luo uusi elokuvalista
+        </Button>
+
+        {success && <Alert severity="success" onClose={() => setSuccess('')}>{success}</Alert>}
+        {loadingLists && <Typography>Haetaan elokuvalistoja...</Typography>}
+        {!loadingLists && loadError && <Alert severity="error">{loadError}</Alert>}
+        {!loadingLists && !loadError && lists.length === 0 && (
+          <Typography>Ryhm├ñlle ei ole viel├ñ luotu elokuvalistoja.</Typography>
+        )}
+
+        {!loadingLists && !loadError && lists.map((list) => (
+          <GroupMovieListCard
+            key={list.id}
+            list={list}
+            role={role}
+            open={selectedListId === list.id}
+            onToggle={() => setSelectedListId((current) => current === list.id ? null : list.id)}
+            onDelete={() => handleDeleteList(list.id)}
+            items={selectedListId === list.id ? listItems : []}
+            loading={itemsLoading}
+            error={itemsError}
+            onAddMovie={(movie) => handleAddMovie(list.id, movie)}
+            onRemoveMovie={(itemId) => handleRemoveMovie(list.id, itemId)}
+          />
+        ))}
+      </Stack>
+
+      <CreateMovieListDialog
+        groupId={groupId}
+        open={createDialogOpen}
+        onClose={() => setCreateDialogOpen(false)}
+        onCreated={handleListCreated}
+      />
+    </Paper>
+  )
+}
+
+export default GroupMovieLists
