@@ -49,8 +49,7 @@ function MovieListItem({
             <Stack
               direction="row"
               spacing={2}
-              alignItems="center"
-              flexWrap="wrap"
+              sx={{ alignItems: 'center', flexWrap: 'wrap' }}
               useFlexGap
             >
               <Typography variant="h6">
@@ -67,7 +66,7 @@ function MovieListItem({
             <Stack
               direction="row"
               spacing={1}
-              flexWrap="wrap"
+              sx={{ flexWrap: 'wrap' }}
               useFlexGap
             >
               <Button

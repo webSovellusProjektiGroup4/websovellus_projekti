@@ -51,7 +51,7 @@ function RegisterPage() {
             Takaisin etusivulle
           </Button>
 
-          <Link component={RouterLink} to="/login" state={{ from }} textAlign="center">
+          <Link component={RouterLink} to="/login" state={{ from }} sx={{ textAlign: 'center' }}>
             Onko sinulla jo tili? Kirjaudu
           </Link>
         </Stack>

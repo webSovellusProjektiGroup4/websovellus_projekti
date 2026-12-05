@@ -1,11 +1,16 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Button, Paper, Stack, Typography } from '@mui/material'
+import { Button, Paper, Stack, TextField, Typography, Box, Collapse } from '@mui/material'
 import StarRating from '../../Reusables/StarRating.jsx'
+import { useState } from 'react'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 
 // Yksi listalle tallennettu elokuva, sen ryhmäarviot ja oma tähditys.
-function GroupMovieItem({ item, role, onRemove, onRate, actionLoading }) {
+function GroupMovieItem({ item, role, onRemove, onRate, actionLoading, onComment }) {
   const navigate = useNavigate()
   const location = useLocation()
+  const [comment, setComment] = useState(item.my_comment ?? '')
+  const [showComments, setShowComments] = useState(false)
 
   function openDetails() {
     navigate(`/movies/${item.tmdb_id}`, { state: { background: location } })
@@ -25,7 +30,7 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading }) {
         }
       }}
     >
-      <Stack direction="row" spacing={2} alignItems="center">
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
         {item.poster_path && (
           <img
             src={`https://image.tmdb.org/t/p/w185${item.poster_path}`}
@@ -40,7 +45,7 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading }) {
           </Typography>
 
           {Number(item.rating_count ?? 0) > 0 ? (
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
               <StarRating value={Number(item.average_rating)} readOnly size="small" />
               <Typography variant="body2">({item.rating_count})</Typography>
             </Stack>
@@ -48,7 +53,7 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading }) {
             <Typography variant="body2">Ei arvioita</Typography>
           )}
 
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
             <Typography variant="body2">Oma arvio:</Typography>
             <span onClick={(event) => event.stopPropagation()}>
               <StarRating
@@ -56,7 +61,41 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading }) {
                 onChange={(value) => onRate(item.id, value)}
                 size="small"
               />
+              <TextField value={comment} onChange={(event) => setComment(event.target.value)} ></TextField>
+              <Button disabled={!item.my_rating || actionLoading} onClick={() => onComment(item.id, comment)}>Tallenna</Button>
             </span>
+            {item.comments?.length > 0 && (
+              <Box onClick={(event) => event.stopPropagation()}>
+                <Button
+                  size="small"
+                  onClick={() => setShowComments((open) => !open)}
+                  endIcon={showComments ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                  aria-expanded={showComments}
+                >
+                  {showComments ? 'Piilota arviot' : `Näytä muiden arviot (${item.comments.length})`}
+                </Button>
+
+                <Collapse in={showComments} unmountOnExit>
+                  <Stack spacing={1} sx={{ mt: 1, pt: 1, borderTop: 1, borderColor: 'divider' }}>
+                    {item.comments.map((c) => (
+                      <Stack key={c.username} spacing={0.25}>
+                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                          <Typography variant="body2" fontWeight="bold">{c.username}</Typography>
+                          <StarRating value={c.rating} readOnly size="small" />
+                          <Typography variant="caption" color="text.secondary">
+                            {new Date(c.updated_at).toLocaleString('fi-FI', { dateStyle: 'short', timeStyle: 'short' })}
+                          </Typography>
+                        </Stack>
+                        <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                          {c.comment}
+                        </Typography>
+                      </Stack>
+                    ))}
+                  </Stack>
+                </Collapse>
+              </Box>
+            )}
+
           </Stack>
         </Stack>
 

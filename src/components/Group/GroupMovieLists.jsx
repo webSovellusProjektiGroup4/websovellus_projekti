@@ -101,6 +101,22 @@ function GroupMovieLists({ groupId, role }) {
     }
   }
 
+  async function handleSaveComment(listId, itemId, comment) {
+    if (activeAction) return
+    setActiveAction(true)
+    try {
+      await axios.put(
+        `/api/groups/${groupId}/lists/${listId}/items/${itemId}/comment`,
+        { comment }
+      )
+      setRefreshVersion((version) => version + 1)
+    } catch (error) {
+      window.alert(error.response?.data?.error || 'Elokuvan kommentointi epäonnistui.')
+    } finally {
+      setActiveAction(false)
+    }
+  }
+
   async function handleRemoveMovie(listId, itemId) {
     if (role !== 'admin' || activeAction) return
     if (!window.confirm('Haluatko varmasti poistaa tämän elokuvan listalta?')) return
@@ -168,6 +184,7 @@ function GroupMovieLists({ groupId, role }) {
             onAddMovie={(movie) => handleAddMovie(list.id, movie)}
             onRateMovie={(itemId, rating) => handleRateMovie(list.id, itemId, rating)}
             onRemoveMovie={(itemId) => handleRemoveMovie(list.id, itemId)}
+            onSaveComment={(itemId, comment) => handleSaveComment(list.id, itemId, comment)}
           />
         ))}
       </Stack>

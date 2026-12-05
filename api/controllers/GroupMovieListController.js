@@ -5,7 +5,8 @@ import {
   addGroupMovieListItem,
   removeGroupMovieListItem,
   deleteGroupMovieList,
-  rateGroupMovieListItem
+  rateGroupMovieListItem,
+  commentGroupMovieListItem
 } from '../models/GroupMovieList.js'
 import { fetchMovieDetails } from '../services/movieService.js'
 
@@ -235,7 +236,70 @@ const rateGroupMovieListItemController = async (req, res, next) => {
     }
 
     // Ilmoitetaan Reactille onnistuneesta arvioinnista.
-    res.status(200).json({ rating: addedReview.rating })
+    res.status(200).json({
+      rating: addedReview.rating,
+      comment: addedReview.comment,
+      updated_at: addedReview.updated_at
+    })
+
+  } catch (error) {
+    next(error)
+  }
+}
+
+// Käsittelee ryhmälistan elokuvan arvion kommentin tallennuksen.
+const commentGroupMovieListItemController = async (req, res, next) => {
+  try {
+
+    const groupId = Number(req.params.groupId)
+    const listId = Number(req.params.listId)
+    const itemId = Number(req.params.itemId)
+    const rawComment = req.body.comment
+    const userId = req.user.id
+
+    if (
+      !Number.isSafeInteger(groupId) || groupId < 1 ||
+      !Number.isSafeInteger(listId) || listId < 1 ||
+      !Number.isSafeInteger(itemId) || itemId < 1
+    ) {
+      return res.status(400).json({
+        error: 'Virheellinen ryhmän, listan tai elokuvan tunniste.'
+      })
+    }
+
+    // Tyhjä tai puuttuva kommentti tallennetaan nullina eli kommentti poistuu.
+    let comment = null
+    if (rawComment !== undefined && rawComment !== null) {
+      if (typeof rawComment !== 'string') {
+        return res.status(400).json({
+          error: 'Kommentin pitää olla tekstiä.'
+        })
+      }
+      const trimmed = rawComment.trim()
+      if (trimmed.length > 0) {
+        comment = trimmed
+      }
+    }
+
+    const updatedReview = await commentGroupMovieListItem(
+      groupId,
+      listId,
+      itemId,
+      userId,
+      comment
+    )
+
+    if (updatedReview === null) {
+      return res.status(404).json({
+        error: 'Arviota ei löytynyt. Anna ensin tähtiarvio.'
+      })
+    }
+
+    res.status(200).json({
+      rating: updatedReview.rating,
+      comment: updatedReview.comment,
+      updated_at: updatedReview.updated_at
+    })
 
   } catch (error) {
     next(error)
@@ -338,4 +402,4 @@ const deleteGroupMovieListController = async (req, res, next) => {
 }
 
 // Sallitaan controllerin käyttäminen reittitiedostossa.
-export { rateGroupMovieListItemController, createGroupMovieListController, getGroupMovieListsController, getGroupMovieListItemsController, addGroupMovieListItemController, removeGroupMovieListItemController, deleteGroupMovieListController }
+export { rateGroupMovieListItemController, commentGroupMovieListItemController, createGroupMovieListController, getGroupMovieListsController, getGroupMovieListItemsController, addGroupMovieListItemController, removeGroupMovieListItemController, deleteGroupMovieListController }

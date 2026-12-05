@@ -5,7 +5,7 @@ import { createGroupController, getGroupController, getGroupsController, createG
   rejectJoinRequestController, removeGroupMemberController
 } from '../controllers/GroupController.js'
 import requireAuth from '../middleware/requireAuth.js'
-import { rateGroupMovieListItemController, createGroupMovieListController, getGroupMovieListsController, getGroupMovieListItemsController, addGroupMovieListItemController, removeGroupMovieListItemController, deleteGroupMovieListController } from '../controllers/GroupMovieListController.js'
+import { rateGroupMovieListItemController, commentGroupMovieListItemController, createGroupMovieListController, getGroupMovieListsController, getGroupMovieListItemsController, addGroupMovieListItemController, removeGroupMovieListItemController, deleteGroupMovieListController } from '../controllers/GroupMovieListController.js'
 import optionalAuth from '../middleware/optionalAuth.js'
 
 const router = Router()
@@ -33,5 +33,6 @@ router.get('/:groupId/lists/:listId/items', requireAuth, getGroupMovieListItemsC
 router.post('/:groupId/lists/:listId/items', requireAuth, addGroupMovieListItemController)
 router.delete('/:groupId/lists/:listId/items/:itemId', requireAuth, removeGroupMovieListItemController)
 router.put('/:groupId/lists/:listId/items/:itemId/rating', requireAuth, rateGroupMovieListItemController)
+router.put('/:groupId/lists/:listId/items/:itemId/comment', requireAuth, commentGroupMovieListItemController)
 
 export default router

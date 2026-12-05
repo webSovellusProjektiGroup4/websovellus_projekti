@@ -100,7 +100,7 @@ function GroupsPage() { //  Määritellään komponentti, joka näyttää käytt
     pageContent = <Typography role="status">Ladataan ryhmiä...</Typography>
   } else if (!user) {
     pageContent = (
-      <Stack direction="row" alignItems="center" spacing={1}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
         <Button type="button" variant="contained" onClick={goToLogin}>
           Kirjaudu
         </Button>
@@ -138,10 +138,8 @@ function GroupsPage() { //  Määritellään komponentti, joka näyttää käytt
         <section>
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
-            justifyContent="space-between"
             spacing={2}
-            sx={{ mb: 2 }}
+            sx={{ mb: 2, alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between' }}
           >
             <Typography variant="h4" component="h1">
               Omat ryhmät

@@ -98,7 +98,7 @@ function GroupMovieSearch({ onAddMovie }) {
 
           {results.slice(0, visibleCount).map((movie) => (
             <Paper key={movie.id} variant="outlined" sx={{ p: 2 }}>
-              <Stack direction="row" spacing={2} alignItems="center">
+              <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
                 {movie.poster_path && (
                   <img
                     src={`https://image.tmdb.org/t/p/w185${movie.poster_path}`}

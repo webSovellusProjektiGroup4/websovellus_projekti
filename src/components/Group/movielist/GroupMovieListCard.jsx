@@ -6,7 +6,7 @@ import GroupMovieItem from './GroupMovieItem.jsx'
 // Yksi avattava lista. Järjestämisasetus kuuluu luontevasti tälle listalle.
 function GroupMovieListCard({
   list, role, open, onToggle, onDelete,
-  items, loading, error, actionLoading, onAddMovie, onRateMovie, onRemoveMovie
+  items, loading, error, actionLoading, onAddMovie, onRateMovie, onRemoveMovie, onSaveComment
 }) {
   const [sortBy, setSortBy] = useState('rating')
 
@@ -35,7 +35,7 @@ function GroupMovieListCard({
 
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
-      <Stack direction="row" spacing={1} alignItems="center">
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
         <Button
           onClick={onToggle}
           aria-expanded={open}
@@ -83,6 +83,7 @@ function GroupMovieListCard({
               actionLoading={actionLoading}
               onRate={onRateMovie}
               onRemove={onRemoveMovie}
+              onComment={onSaveComment}
             />
           ))}
         </Stack>

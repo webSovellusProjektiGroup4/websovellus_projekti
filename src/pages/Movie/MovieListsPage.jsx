@@ -54,7 +54,7 @@ function MovieListsPage() {
   if (loading) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Stack direction="row" spacing={2} alignItems="center">
+        <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
           <CircularProgress size={24} />
           <Typography>Tarkistetaan kirjautumista...</Typography>
         </Stack>
@@ -142,7 +142,7 @@ function MovieListsPage() {
               <Stack
                 direction="row"
                 spacing={2}
-                alignItems="center"
+                sx={{ alignItems: 'center' }}
               >
                 <CircularProgress size={24} />
                 <Typography>Haetaan listoja...</Typography>

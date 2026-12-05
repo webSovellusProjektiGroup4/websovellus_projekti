@@ -43,7 +43,7 @@ function LoginPage() {
             Takaisin etusivulle
           </Button>
 
-          <Link component={RouterLink} to="/register" state={{ from }}  textAlign="center">Eikö sinulla ole tiliä? Rekisteröidy</Link>
+          <Link component={RouterLink} to="/register" state={{ from }} sx={{ textAlign: 'center' }}>Eikö sinulla ole tiliä? Rekisteröidy</Link>
         </Stack>
       </Paper>
     </Container>

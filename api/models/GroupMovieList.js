@@ -74,7 +74,19 @@ const getGroupMovieListItems = async (groupId, listId, userId) => {
        movies.tmdb_id,
        ROUND(AVG(ratings.rating), 1) AS average_rating,
        COUNT(ratings.rating)::int AS rating_count,
-       MAX(ratings.rating) FILTER (WHERE ratings.user_id = $3) AS my_rating
+       MAX(ratings.rating) FILTER (WHERE ratings.user_id = $3) AS my_rating,
+      MAX(ratings.comment) FILTER (WHERE ratings.user_id = $3) AS my_comment,
+      COALESCE(
+        json_agg(
+          json_build_object(
+            'username', raters.username,
+            'rating', ratings.rating,
+            'comment', ratings.comment,
+            'updated_at', ratings.updated_at
+          ) ORDER BY ratings.updated_at DESC
+        ) FILTER (WHERE ratings.comment IS NOT NULL AND ratings.user_id <> $3),
+        '[]'
+      ) AS comments
 
 
      FROM group_movie_list_items AS items
@@ -92,6 +104,8 @@ const getGroupMovieListItems = async (groupId, listId, userId) => {
        ON members.group_id = lists.group_id
       
       LEFT JOIN group_movie_list_ratings AS ratings ON ratings.item_id = items.id
+      LEFT JOIN users AS raters ON raters.id = ratings.user_id
+
 
      WHERE lists.group_id = $1
        AND items.list_id = $2
@@ -125,13 +139,42 @@ const rateGroupMovieListItem = async (groupId, listId, itemId, userId, rating) =
        AND items.id = $3
        AND members.user_id = $4
      ON CONFLICT (item_id, user_id)
-     DO UPDATE SET rating = EXCLUDED.rating
-     RETURNING item_id, rating`,
+     DO UPDATE SET rating = EXCLUDED.rating, updated_at = NOW()
+     RETURNING item_id, rating, comment, updated_at`,
 
     [groupId, listId, itemId, userId, rating]
   )
 
   // null, jos elokuvaa ei löytynyt tai käyttäjä ei ole jäsen.
+  return result.rows[0] ?? null
+}
+
+// Päivittää käyttäjän olemassa olevan arvion kommentin.
+const commentGroupMovieListItem = async (groupId, listId, itemId, userId, comment) => {
+
+  const result = await pool.query(
+    `UPDATE group_movie_list_ratings AS ratings
+     SET comment = $5, updated_at = NOW()
+     WHERE ratings.item_id = $3
+       AND ratings.user_id = $4
+       AND EXISTS (
+         SELECT 1
+         FROM group_movie_list_items AS items
+         INNER JOIN group_movie_lists AS lists
+           ON lists.id = items.list_id
+         INNER JOIN group_members AS members
+           ON members.group_id = lists.group_id
+         WHERE items.id = $3
+           AND items.list_id = $2
+           AND lists.group_id = $1
+           AND members.user_id = $4
+       )
+     RETURNING item_id, rating, comment, updated_at`,
+
+    [groupId, listId, itemId, userId, comment]
+  )
+
+  // null, jos tähtiarviota ei ole vielä annettu tai käyttäjä ei ole jäsen.
   return result.rows[0] ?? null
 }
 
@@ -274,4 +317,4 @@ const deleteGroupMovieList = async (groupId, listId, userId) => {
 }
 
 // Mahdollistetaan funktion käyttäminen muissa tiedostoissa.
-export { createGroupMovieList, getGroupMovieLists, getGroupMovieListItems, rateGroupMovieListItem, addGroupMovieListItem, removeGroupMovieListItem, deleteGroupMovieList }
+export { createGroupMovieList, getGroupMovieLists, getGroupMovieListItems, rateGroupMovieListItem, commentGroupMovieListItem, addGroupMovieListItem, removeGroupMovieListItem, deleteGroupMovieList }
