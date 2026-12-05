@@ -39,12 +39,22 @@ function GroupMovieListCard({
         <Button
           onClick={onToggle}
           aria-expanded={open}
-          sx={{ justifyContent: 'space-between', flex: 1, textAlign: 'left' }}
+          sx={{ 
+            justifyContent: 'space-between', 
+            flex: 1, 
+            textAlign: 'left' }}
         >
           {list.name} {open ? '▲' : '▼'}
         </Button>
+
         {role === 'admin' && (
-          <Button color="error" variant="outlined" size="small" disabled={actionLoading} onClick={onDelete}>
+          <Button 
+          color="error" 
+          variant="outlined" 
+          size="small" 
+          disabled={actionLoading} 
+          onClick={onDelete}
+          >
             Poista lista
           </Button>
         )}

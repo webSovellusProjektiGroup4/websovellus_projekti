@@ -1,10 +1,25 @@
-import { createGroup, getGroupsForUser, getGroupForUser, createGroupInvitation,
-   getGroupMember, searchPublicGroups, getGroupMembers, addGroupMember, 
-   findValidGroupInvitation, getGroupVisibility, createJoinRequest, getPendingJoinRequests,
-  decideJoinRequest, removeGroupMember, countGroupAdmins } from '../models/Group.js'
+import {
+  createGroup,
+  getGroupsForUser,
+  getGroupForUser,
+  createGroupInvitation,
+  getGroupMember,
+  searchPublicGroups,
+  getGroupMembers,
+  addGroupMember,
+  findValidGroupInvitation,
+  getGroupVisibility,
+  createJoinRequest,
+  getPendingJoinRequests,
+  decideJoinRequest,
+  removeGroupMember,
+  countGroupAdmins
+} from '../models/Group.js'
+
 import crypto from 'node:crypto'
 
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex')
+
 
 const getGroupsController = async (req, res, next) => {
   try {
@@ -16,6 +31,9 @@ const getGroupsController = async (req, res, next) => {
     next(error)
   }
 }
+
+
+
 
 const getGroupController = async (req, res, next) => {
   try {
@@ -43,19 +61,18 @@ const getGroupController = async (req, res, next) => {
   }
 }
 
+
+
 const createGroupController = async (req, res, next) => {
   try {
     // Varmistetaan, että nimi on tekstiä, ja poistetaan alun ja lopun välilyönnit
-
     let name
 
     if (typeof req.body.name === 'string') { // tarkistetaan, että onko nimi tekstimudossa
         name = req.body.name.trim() // Poistetaan turhat välilyönnit. 
-        
     } else {
         name = '' 
     }
-
     // Jos näkyvyyttä ei ite määritella niin oletuksena ryhmästä tullee privaatti
     const visibility = req.body.visibility ?? 'private'
 
@@ -65,28 +82,24 @@ const createGroupController = async (req, res, next) => {
         error: 'Ryhmän nimi ei voi olla tyhjä'
       })
     }
-
         // eli tarkistetaan, että näkyvyys on varmasti joko public tai private, jos ei niin palautetaan virhe
     if (visibility !== 'public' && visibility !== 'private') {
       return res.status(400).json({
         error: 'Näkyvyyden pitää olla public tai private'
       })
     }
-
     // selvitetään käyttäjän id, joka on kirjautuneena. 
     const creatorId = req.user.id
-
     // tallennetaan ryhmä tietokantaan ja saahan takasin luotu ryhmä
     const group = await createGroup(name, visibility, creatorId)
-
     return res.status(201).json({ group }) // palautetaan, että ryhmä ois luotu onnistuneesti
     } 
     catch (error) { // jos tullee virhe, nii info mennee middlewaren virheenkäsittelijälle
     next(error)
   }
-
-
 }
+
+
 
 
 const createGroupInvitationController = async (req, res, next) => {
@@ -124,6 +137,8 @@ const createGroupInvitationController = async (req, res, next) => {
     next(error)
   }
 }
+
+
 
   const createMemberWithGroupInvitationLinkController = async (req, res, next) => {
       try {
@@ -164,6 +179,7 @@ const createGroupInvitationController = async (req, res, next) => {
   }
 
 
+
   const searchPublicGroupsController = async (req, res, next) => {
       try {
       const search = typeof req.query.search === 'string' ? req.query.search.trim() : ''
@@ -175,6 +191,8 @@ const createGroupInvitationController = async (req, res, next) => {
       next(error)
     }
   }
+
+
 
   
 const joinPublicGroupController = async (req, res, next) => {
@@ -197,6 +215,8 @@ const joinPublicGroupController = async (req, res, next) => {
   }
 }
 
+
+
 //PRIVATE GROUP
 const getAdminGroupId = async (req, res) => {
   const groupId = Number(req.params.id)
@@ -211,8 +231,10 @@ const getAdminGroupId = async (req, res) => {
     return null
   }
   return groupId
-
 }
+
+
+
 
 const getJoinRequestsController = async (req, res, next) =>{
   try {
@@ -224,6 +246,9 @@ const getJoinRequestsController = async (req, res, next) =>{
     next(error)
   }
 }
+
+
+
 
 const decideJoinRequestController = (status) => async(req, res, next) => {
   try {
@@ -245,6 +270,8 @@ const decideJoinRequestController = (status) => async(req, res, next) => {
     next(error)
   }
 }
+
+
 
 const approveJoinRequestController = decideJoinRequestController("approved")
 const rejectJoinRequestController = decideJoinRequestController("rejected")
@@ -291,9 +318,16 @@ const removeGroupMemberController = async (req, res, next) => {
 
     
 
-export { createGroupController, getGroupsController, 
-  getGroupController, createGroupInvitationController ,
-  createMemberWithGroupInvitationLinkController, searchPublicGroupsController,
-  joinPublicGroupController, approveJoinRequestController, rejectJoinRequestController,
-  getJoinRequestsController, removeGroupMemberController
+export {
+  createGroupController,
+  getGroupsController,
+  getGroupController,
+  createGroupInvitationController,
+  createMemberWithGroupInvitationLinkController,
+  searchPublicGroupsController,
+  joinPublicGroupController,
+  approveJoinRequestController,
+  rejectJoinRequestController,
+  getJoinRequestsController,
+  removeGroupMemberController
 }

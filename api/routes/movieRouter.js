@@ -1,5 +1,12 @@
 import { Router } from 'express'
-import { getPopularMovies, getMovieById, getSearchMovies, getGenreMovies } from '../controllers/MovieController.js'
+
+import { 
+    getPopularMovies, 
+    getMovieById, 
+    getSearchMovies, 
+    getGenreMovies 
+    }from '../controllers/MovieController.js'
+    
 import { getReviews, createReview } from '../controllers/ReviewController.js'
 import requireAuth from '../middleware/requireAuth.js'
 import optionalAuth from '../middleware/optionalAuth.js'
