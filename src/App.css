@@ -6,6 +6,13 @@
   text-align: center;
 }
 
+/* Puhelimessa pienemmät reunat, jotta sisällölle jää tilaa */
+@media (max-width: 600px) {
+  .page-content {
+    padding: 1rem;
+  }
+}
+
 .logo {
   height: 6em;
   padding: 1.5em;
