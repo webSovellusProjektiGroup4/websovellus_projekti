@@ -1,7 +1,4 @@
 
-/* GroupDetailPage.css */
-
-/* Koko ryhmäsivun ulkoasu */
 .group-page {
   max-width: 1100px;
   margin: 0 auto;
@@ -23,7 +20,6 @@
   padding: 24px;
 }
 
-/* Perustietojen pystysuuntainen asettelu */
 .group-detail-content {
   display: flex;
   flex-direction: column;
@@ -31,18 +27,15 @@
   gap: 8px;
 }
 
-/* Hallintapainike */
 .group-manage-button {
   align-self: flex-start;
 }
 
-/* Keskustelulaatikko */
 .group-chat {
   padding: 24px;
   min-width: 0;
 }
 
-/* Keskustelun otsikko */
 .group-chat-title {
   margin-bottom: 12px;
 }
@@ -53,20 +46,17 @@
   overflow-y: auto;
 }
 
-/* Jäsenlista */
 .members-list {
   padding: 24px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-/* Ryhmän hallintaikkuna */
 .group-management-dialog .MuiDialog-paper {
   max-width: 500px;
   border-radius: 12px;
 }
 
-/* Hallintaikkunan sisällön asettelu */
 .group-management-content {
   display: flex;
   flex-direction: column;

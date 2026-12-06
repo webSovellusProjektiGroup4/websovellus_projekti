@@ -1,7 +1,6 @@
 
 import { pool } from './db.js'
 
-// Tallentaa uuden elokuvalistan tietokantaan
 const createMovieList = async (userId, name, visibility) => {
   const result = await pool.query(
     `INSERT INTO movie_lists (user_id, name, visibility)
@@ -55,7 +54,6 @@ const addMovieToList = async (userId, listId, tmdbId) => {
 
     const movieId = movieResult.rows[0].id
 
-    // Lisätään elokuva käyttäjän listalle
     const itemResult = await client.query(
       `INSERT INTO list_items (list_id, movie_id)
        VALUES ($1, $2)
@@ -92,7 +90,6 @@ const getMoviesFromList = async (userId, listId) => {
     return null
   }
 
-  // Haetaan listaan lisättyjen elokuvien TMDB-tunnisteet
   const moviesResult = await pool.query(
     `SELECT m.tmdb_id, li.added_at
      FROM list_items li
@@ -172,7 +169,6 @@ const getSharedMovieList = async (listId) => {
     return null
   }
 
-  // Haetaan jaetun listan elokuvat
   const moviesResult = await pool.query(
     `SELECT m.tmdb_id, li.added_at
      FROM list_items li

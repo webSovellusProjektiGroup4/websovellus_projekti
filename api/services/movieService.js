@@ -91,7 +91,6 @@ const fetchMovieDetails = async (tmdbId) => {
   const movie = await response.json()
 
 
-  // Tallennetaan elokuvan tiedot välimuistia varten.
   const details = {
     tmdb_id: movie.id,
     title: movie.title,
@@ -99,15 +98,12 @@ const fetchMovieDetails = async (tmdbId) => {
     release_date: movie.release_date
   }
 
-  // Tyhjennetään välimuisti, jos se kasvaa liian suureksi.
   if (movieDetailsCache.size >= MAX_CACHED_MOVIES) {
     movieDetailsCache.clear()
   }
 
-  // Tallennetaan elokuva välimuistiin.
   movieDetailsCache.set(movie.id, details)
 
-  // Palautetaan elokuvan tiedot.
   return details
 
 }

@@ -41,7 +41,7 @@ function Homepage() {
         setMovieListMode('table')
       } else {
         response = await axios.get('/api/movies/popular')
-        setMovieListMode('row')       // tai mitä suosituille halutaan
+        setMovieListMode('row')
       }
       setMovies(response.data.results)
     } catch (err) {

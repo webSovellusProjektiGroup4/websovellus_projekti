@@ -12,7 +12,6 @@ import {
 
 import { fetchMovieDetails } from '../services/movieService.js'
 
-// Haetaan elokuvien nimet ja julisteet TMDB:stä
 const addMovieDetails = async (movies) => {
   return Promise.all(
     movies.map(async (movie) => {
@@ -39,7 +38,6 @@ const addMovieDetails = async (movies) => {
   )
 }
 
-// Uuden elokuvalistan luominen
 async function createMovieListController(req, res, next) {
   try {
     const name = typeof req.body?.name === 'string'
@@ -69,7 +67,6 @@ async function createMovieListController(req, res, next) {
   }
 }
 
-// Kirjautuneen käyttäjän listojen hakeminen
 const getUserMovieListsController = async (req, res, next) => {
   try {
     const userId = req.user.id
@@ -81,7 +78,6 @@ const getUserMovieListsController = async (req, res, next) => {
   }
 }
 
-// Elokuvan lisääminen käyttäjän listalle
 const addMovieToListController = async (req, res, next) => {
   try {
     const userId = req.user.id
@@ -122,7 +118,6 @@ const addMovieToListController = async (req, res, next) => {
   }
 }
 
-// Oman elokuvalistan elokuvien hakeminen
 const getMoviesFromListController = async (req, res, next) => {
   try {
     const userId = req.user.id
@@ -153,7 +148,6 @@ const getMoviesFromListController = async (req, res, next) => {
   }
 }
 
-// Listan nimen ja näkyvyyden muokkaaminen
 const updateMovieListController = async (req, res, next) => {
   try {
     const listId = Number(req.params.listId)
@@ -196,7 +190,6 @@ const updateMovieListController = async (req, res, next) => {
   }
 }
 
-// Kokonaisen elokuvalistan poistaminen
 const deleteMovieListController = async (req, res, next) => {
   try {
     const listId = Number(req.params.listId)
@@ -223,7 +216,6 @@ const deleteMovieListController = async (req, res, next) => {
   }
 }
 
-// Yksittäisen elokuvan poistaminen listalta
 const removeMovieFromListController = async (req, res, next) => {
   try {
     const listId = Number(req.params.listId)

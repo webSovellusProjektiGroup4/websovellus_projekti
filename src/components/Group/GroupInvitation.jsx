@@ -15,7 +15,6 @@ const GroupInvitation =  ({ groupId, visibility }) => {
       })
 
       setInviteLink(`${window.location.origin}/join/${response.data.token}`)
-      //Jos epäonnistuu
     } catch (requestError) {
       setError('Linkin luonti epäonnistui.')
     }
