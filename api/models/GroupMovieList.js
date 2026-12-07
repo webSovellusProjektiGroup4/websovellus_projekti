@@ -71,7 +71,7 @@ const getGroupMovieListItems = async (groupId, listId, userId) => {
             'updated_at', ratings.updated_at,
             'is_mine', ratings.user_id = $3
           ) ORDER BY ratings.updated_at DESC
-        ) FILTER (WHERE ratings.comment IS NOT NULL),
+        ) FILTER (WHERE ratings.rating IS NOT NULL),
         '[]'
       ) AS comments
 

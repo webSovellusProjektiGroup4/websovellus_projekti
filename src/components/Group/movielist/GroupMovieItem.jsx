@@ -103,9 +103,11 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading, onComment
                             <Typography variant="subtitle2" fontWeight={700}>{c.username}</Typography>
                             <StarRating value={c.rating} readOnly size="small" />
                           </Stack>
-                          <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-                            {c.comment}
-                          </Typography>
+                          {c.comment && (
+                            <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                              {c.comment}
+                            </Typography>
+                          )}
                           <Typography variant="caption" sx={{ display: 'block', textAlign: 'right', opacity: 0.7 }}>
                             {new Date(c.updated_at).toLocaleString('fi-FI', { dateStyle: 'short', timeStyle: 'short' })}
                           </Typography>

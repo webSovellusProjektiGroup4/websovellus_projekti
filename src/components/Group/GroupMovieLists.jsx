@@ -12,7 +12,8 @@ import {
   DialogTitle,
   DialogContent,
   DialogContentText,
-  DialogActions
+  DialogActions,
+  Snackbar
 } from '@mui/material'
 
 // Ryhmän kaikkien listojen ja avoimen listan tietojen omistaja.
@@ -32,6 +33,7 @@ function GroupMovieLists({ groupId, role }) {
   
   const [refreshVersion, setRefreshVersion] = useState(0)
   const [activeAction, setActiveAction] = useState(false)
+  const [toast, setToast] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -112,6 +114,7 @@ function GroupMovieLists({ groupId, role }) {
         `/api/groups/${groupId}/lists/${listId}/items/${itemId}/rating`,
         { rating }
       )
+      setToast('Arviointi tallennettu')
     } catch (error) {
       window.alert(error.response?.data?.error || 'Elokuvan arviointi epäonnistui.')
     } finally {
@@ -130,6 +133,7 @@ function GroupMovieLists({ groupId, role }) {
       )
       updateItem(itemId, { my_comment: response.data.comment })
       setRefreshVersion((version) => version + 1)
+      setToast(response.data.comment ? 'Kommentti tallennettu' : 'Kommentti poistettu')
     } catch (error) {
       window.alert(error.response?.data?.error || 'Elokuvan kommentointi epäonnistui.')
     } finally {
@@ -267,6 +271,17 @@ async function handleDeleteList(listId) {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <Snackbar
+        open={toast !== ''}
+        autoHideDuration={2500}
+        onClose={() => setToast('')}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert severity="success" variant="filled" onClose={() => setToast('')}>
+          {toast}
+        </Alert>
+      </Snackbar>
     </Paper>
   )
 }
