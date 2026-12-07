@@ -33,7 +33,6 @@ function GroupMovieLists({ groupId, role }) {
   const [refreshVersion, setRefreshVersion] = useState(0)
   const [activeAction, setActiveAction] = useState(false)
 
-  // Hae ryhmän listat ryhmän vaihtuessa.
   useEffect(() => {
     let cancelled = false
     setLoadingLists(true)
@@ -91,7 +90,6 @@ function GroupMovieLists({ groupId, role }) {
     setSuccess(`Lista "${newList.name}" luotiin!`)
   }
 
-  // Uuden elokuvan lisääminen olemassa olevaa API-reittiä käyttäen.
   async function handleAddMovie(listId, movie) {
     await axios.post(`/api/groups/${groupId}/lists/${listId}/items`, {
       tmdbId: movie.id
@@ -104,7 +102,6 @@ function GroupMovieLists({ groupId, role }) {
       previous.map((item) => item.id === itemId ? { ...item, ...changes } : item))
   }
 
-  // Säilytetään tiimikaverin tekemä arviointitoiminto ja rating-API.
   async function handleRateMovie(listId, itemId, rating) {
     if (activeAction) return
     setActiveAction(true)
@@ -157,7 +154,6 @@ function GroupMovieLists({ groupId, role }) {
 
 
 
-  // Suorittaa listan poistamisen vasta vahvistuksen jälkeen.
 async function handleDeleteList(listId) {
   if (role !== 'admin' || activeAction) return
 
@@ -166,18 +162,15 @@ async function handleDeleteList(listId) {
   try {
     await axios.delete(`/api/groups/${groupId}/lists/${listId}`)
 
-    // Poistetaan lista Reactin muistista.
     setLists((previous) =>
       previous.filter((list) => list.id !== listId)
     )
 
-    // Jos poistettu lista oli avattuna, tyhjennetään sen tiedot.
     if (selectedListId === listId) {
       setSelectedListId(null)
       setListItems([])
     }
 
-    // Suljetaan vahvistusikkuna.
     setListToDelete(null)
 
   } catch (error) {
@@ -241,7 +234,6 @@ async function handleDeleteList(listId) {
         onCreated={handleListCreated}
       />
 
-      {/* Listan poistamisen vahvistusikkuna */}
       <Dialog
         open={listToDelete !== null}
         onClose={() => {

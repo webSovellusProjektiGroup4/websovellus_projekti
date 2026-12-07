@@ -24,13 +24,11 @@ function GroupManagement({ group, open, onClose, onMemberAdded }) {
 
       <DialogContent dividers>
         <Stack className="group-management-content">
-          {/* Liittymispyyntöjen hallinta */}
           <GroupJoinRequests
             groupId={group.id}
             onMemberAdded={onMemberAdded}
           />
 
-          {/* Kutsut näytetään vain ylläpitäjälle. */}
           {group.role === 'admin' && (
             <GroupInvitation
               groupId={group.id}

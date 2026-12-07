@@ -1,4 +1,3 @@
-// useState säilyttää lomakkeen arvot ja viestit sivun renderöintien välillä.
 import { useState } from 'react'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
@@ -20,19 +19,15 @@ import {
 function CreateGroupPage() {
   const navigate = useNavigate()
 
-  // Lomakkeen tiedot sekä tallennuksen tila ja käyttäjälle näytettävät viestit.
   const [name, setName] = useState('')
   const [visibility, setVisibility] = useState('private')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [saving, setSaving] = useState(false)
 
-  // Käsittelee lomakkeen lähetyksen ja tekee pyynnön backendille.
   async function submit(event) {
-    // Estetään lomakkeen oletustoiminto eli koko sivun uudelleenlataus.
     event.preventDefault()
 
-    // Tyhjennetään edellisen yrityksen viestit.
     setError('')
     setSuccess('')
 
@@ -46,14 +41,12 @@ function CreateGroupPage() {
 
     setSaving(true)
 
-    // Lähetetään uuden ryhmän tiedot backendille.
     try {
       const response = await axios.post('/api/groups', {
         name: cleanName,
         visibility: visibility
       })
 
-      // Backend palauttaa luodun ryhmän tiedot vastauksessa.
       const group = response.data.group
 
       setSuccess(`Ryhmä "${group.name}" luotiin.`)
@@ -61,7 +54,6 @@ function CreateGroupPage() {
     } catch (requestError) {
       let errorMessage = 'Ryhmän luonti epäonnistui.'
 
-      // Jos backend palautti tarkemman virheviestin, näytetään se käyttäjälle.
       if (requestError.response && requestError.response.data) {
         const serverError = requestError.response.data.error
 
@@ -74,12 +66,10 @@ function CreateGroupPage() {
 
       setError(errorMessage)
     } finally {
-      // Tallennus päättyi riippumatta siitä, onnistuiko pyyntö vai ei.
       setSaving(false)
     }
   }
 
-  // Painikkeen teksti kertoo, tallennetaanko ryhmää parhaillaan.
   let buttonText = 'Luo ryhmä'
 
   if (saving) {
@@ -88,13 +78,11 @@ function CreateGroupPage() {
 
   return (
     <Container className="login-page" maxWidth="sm" sx={{ py: 6 }}>
-      {/* Paper toimii lomakkeen taustakorttina. */}
       <Paper elevation={3} sx={{ p: { xs: 3, sm: 4 } }}>
         <Typography variant="h4" component="h1" gutterBottom>
           Luo uusi ryhmä
         </Typography>
 
-        {/* Stack asettelee lomakkeen kentät ja painikkeet pystysuuntaan. */}
         <Stack component="form" onSubmit={submit} spacing={2}>
           <TextField
             label="Ryhmän nimi"
@@ -104,7 +92,6 @@ function CreateGroupPage() {
             fullWidth
           />
 
-          {/* Select antaa käyttäjän valita ryhmän näkyvyyden. */}
           <FormControl fullWidth>
             <InputLabel id="group-visibility-label">Näkyvyys</InputLabel>
             <Select
@@ -132,7 +119,6 @@ function CreateGroupPage() {
             </Button>
           </Stack>
 
-          {/* Näytetään virhe- tai onnistumisviesti vain, jos sellainen on. */}
           {error && <Alert severity="error" role="alert">{error}</Alert>}
           {success && <Alert severity="success">{success}</Alert>}
         </Stack>

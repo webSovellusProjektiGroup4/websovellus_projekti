@@ -10,7 +10,6 @@ function GroupMovieListCard({
 }) {
   const [sortBy, setSortBy] = useState('rating')
 
-  // Säilytetään tiimikaverin kuusi eri järjestämistapaa.
   const sortedItems = useMemo(() => {
     const copy = [...items]
     switch (sortBy) {

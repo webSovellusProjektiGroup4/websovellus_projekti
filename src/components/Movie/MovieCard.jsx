@@ -6,11 +6,9 @@ import './MovieCard.css'
 
 const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w342'
 
-//  juliste, nimi
 function MovieCard({ movie }) {
   const navigate = useNavigate()
   const location = useLocation()
-  //Avatana detail page elokuvan omalla idllä
 
   const openDetails = () => navigate(`/movies/${movie.id}`, { state: { background: location } })
 

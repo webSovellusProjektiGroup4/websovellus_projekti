@@ -22,7 +22,6 @@ function GroupChat({ groupId }) {
 
   const [hasMore, setHasMore] = useState(true)
 
-  // Hakee ryhmän viestit backendistä
   async function fetchMessages() {
     try {
       const response = await axios.get(`/api/groups/${groupId}/messages`)
@@ -62,7 +61,6 @@ function GroupChat({ groupId }) {
     }
   }
 
-  // Haetaan viestit, kun komponentti tulee näkyviin tai ryhmä vaihtuu
   useEffect(() => {
     fetchMessages()
     const interval = setInterval(fetchMessages, 5000)

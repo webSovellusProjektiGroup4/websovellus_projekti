@@ -65,36 +65,30 @@ const getGroupController = async (req, res, next) => {
 
 const createGroupController = async (req, res, next) => {
   try {
-    // Varmistetaan, että nimi on tekstiä, ja poistetaan alun ja lopun välilyönnit
     let name
 
-    if (typeof req.body.name === 'string') { // tarkistetaan, että onko nimi tekstimudossa
-        name = req.body.name.trim() // Poistetaan turhat välilyönnit. 
+    if (typeof req.body.name === 'string') {
+        name = req.body.name.trim()
     } else {
         name = '' 
     }
-    // Jos näkyvyyttä ei ite määritella niin oletuksena ryhmästä tullee privaatti
     const visibility = req.body.visibility ?? 'private'
 
-    //ryhmän nimi ei voi olla tyhjä
     if (name.length === 0) {
       return res.status(400).json({
         error: 'Ryhmän nimi ei voi olla tyhjä'
       })
     }
-        // eli tarkistetaan, että näkyvyys on varmasti joko public tai private, jos ei niin palautetaan virhe
     if (visibility !== 'public' && visibility !== 'private') {
       return res.status(400).json({
         error: 'Näkyvyyden pitää olla public tai private'
       })
     }
-    // selvitetään käyttäjän id, joka on kirjautuneena. 
     const creatorId = req.user.id
-    // tallennetaan ryhmä tietokantaan ja saahan takasin luotu ryhmä
     const group = await createGroup(name, visibility, creatorId)
-    return res.status(201).json({ group }) // palautetaan, että ryhmä ois luotu onnistuneesti
+    return res.status(201).json({ group })
     } 
-    catch (error) { // jos tullee virhe, nii info mennee middlewaren virheenkäsittelijälle
+    catch (error) {
     next(error)
   }
 }
@@ -121,11 +115,6 @@ const createGroupInvitationController = async (req, res, next) => {
       return res.status(403).json({ error: 'Vain ryhmän ylläpitäjä voi luoda kutsulinkin' })
     }
 
-    // if (group.visibility === 'private') {
-    //   return res.status(403).json({ error: 'Yksityiseen ryhmään ei voi luoda kutsulinkkiä' })
-    // }
-
-    //7 päivän expire
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
     const token = crypto.randomBytes(32).toString('base64url')
 
@@ -160,17 +149,14 @@ const createGroupInvitationController = async (req, res, next) => {
     const groupId = invitation.group_id
     const member = await getGroupMember(groupId, userId)
     if (member !== null) {
-      //Member on jo ryhmässä
       return res.status(200).json({ status: 'member', groupId })
     }
     const visibility = await getGroupVisibility(groupId)
     
-    //Jos group on julkinen
     if (visibility === 'public') {
       await addGroupMember(groupId, userId)
       return res.status(200).json({ status: 'member', groupId })
     }    
-    // Yksityiselle
      await createJoinRequest(groupId, userId, invitation.id)
     return res.status(202).json({ status: 'pending' })
       } catch (error) {
@@ -217,7 +203,6 @@ const joinPublicGroupController = async (req, res, next) => {
 
 
 
-//PRIVATE GROUP
 const getAdminGroupId = async (req, res) => {
   const groupId = Number(req.params.id)
   

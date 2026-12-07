@@ -14,22 +14,18 @@ import { Alert, Button, Container, Paper, Typography } from '@mui/material'
 import './GroupDetailPage.css'
 
 function GroupDetailPage() {
-  // Haetaan ryhmän ID osoitteesta ja otetaan navigointi käyttöön.
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
-  // Ryhmän tiedot ja käyttöliittymän tilat.
   const [group, setGroup] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [groupManagementOpen, setGroupManagementOpen] = useState(false)
 
-  // Haetaan ryhmän tiedot sivun avautuessa tai ID:n vaihtuessa.
   useEffect(() => {
     fetchGroup(true)
   }, [id])
 
-  // Hakee yhden ryhmän tiedot backendistä.
   async function fetchGroup(showLoading = false) {
     if (showLoading) {
       setLoading(true)
@@ -78,7 +74,6 @@ function GroupDetailPage() {
     }
   }
 
-  // Valitaan, mitä käyttäjälle näytetään.
   let pageContent
 
   if (loading) {
@@ -88,16 +83,13 @@ function GroupDetailPage() {
   } else if (group === null) {
     pageContent = <Typography>Ryhmän tietoja ei löytynyt.</Typography>
   } else {
-    // Ryhmän varsinainen sisältö.
     pageContent = (
       <>
-        {/* Ryhmän nimi, näkyvyys, rooli ja hallintapainike */}
         <GroupInfo
           group={group}
           onManage={() => setGroupManagementOpen(true)}
         />
 
-        {/* Ryhmän keskustelu */}
         <Paper className="group-chat">
           <Typography
             className="group-chat-title"
@@ -110,7 +102,6 @@ function GroupDetailPage() {
           <GroupChat groupId={group.id} />
         </Paper>
 
-        {/* Ryhmän jäsenlista */}
         <GroupMembers
           members={group.members}
           currentUserId={user?.id}
@@ -119,13 +110,11 @@ function GroupDetailPage() {
           onLeave={leaveGroup}
 />
         
-        {/* Välitetään ryhmän tunniste ja käyttäjän rooli. */}
         <GroupMovieLists
           groupId={group.id}
           role={group.role}
         /> 
 
-        {/* Ryhmän hallintaikkuna */}
         <GroupManagement
           group={group}
           open={groupManagementOpen}
@@ -136,7 +125,6 @@ function GroupDetailPage() {
     )
   }
 
-  // Sivun lopullinen rakenne.
   return (
     <Container
       component="main"
