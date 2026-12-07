@@ -57,22 +57,24 @@ function GroupMovieLists({ groupId, role }) {
     return () => { cancelled = true }
   }, [groupId])
 
-  // Listan vaihto, lisääminen tai arviointi käynnistää tietojen uudelleenhaun.
+  // Lista tyhjennetään vain, kun avattu lista vaihtuu.
+  useEffect(() => {
+    setListItems([])
+    setItemsError('')
+    setItemsLoading(selectedListId !== null)
+  }, [groupId, selectedListId])
+
+  // Lisäys ja arviointi päivittävät listan hiljaa taustalla.
   // Siivous estää edellisen listan myöhäistä vastausta ylikirjoittamasta uutta listaa.
   useEffect(() => {
     let cancelled = false
-    setListItems([])
-    setItemsError('')
+    if (selectedListId === null) return () => { cancelled = true }
 
-    if (selectedListId === null) {
-      setItemsLoading(false)
-      return () => { cancelled = true }
-    }
-
-    setItemsLoading(true)
     axios.get(`/api/groups/${groupId}/lists/${selectedListId}/items`)
       .then((response) => {
-        if (!cancelled) setListItems(response.data.items ?? [])
+        if (cancelled) return
+        setListItems(response.data.items ?? [])
+        setItemsError('')
       })
       .catch(() => {
         if (!cancelled) setItemsError('Listan elokuvien hakeminen epäonnistui.')
@@ -97,19 +99,26 @@ function GroupMovieLists({ groupId, role }) {
     setRefreshVersion((version) => version + 1)
   }
 
+  function updateItem(itemId, changes) {
+    setListItems((previous) =>
+      previous.map((item) => item.id === itemId ? { ...item, ...changes } : item))
+  }
+
   // Säilytetään tiimikaverin tekemä arviointitoiminto ja rating-API.
   async function handleRateMovie(listId, itemId, rating) {
     if (activeAction) return
     setActiveAction(true)
+    // Tähdet päivittyvät heti, keskiarvo taustahaun jälkeen.
+    updateItem(itemId, { my_rating: rating })
     try {
       await axios.put(
         `/api/groups/${groupId}/lists/${listId}/items/${itemId}/rating`,
         { rating }
       )
-      setRefreshVersion((version) => version + 1)
     } catch (error) {
       window.alert(error.response?.data?.error || 'Elokuvan arviointi epäonnistui.')
     } finally {
+      setRefreshVersion((version) => version + 1)
       setActiveAction(false)
     }
   }
@@ -118,10 +127,11 @@ function GroupMovieLists({ groupId, role }) {
     if (activeAction) return
     setActiveAction(true)
     try {
-      await axios.put(
+      const response = await axios.put(
         `/api/groups/${groupId}/lists/${listId}/items/${itemId}/comment`,
         { comment }
       )
+      updateItem(itemId, { my_comment: response.data.comment })
       setRefreshVersion((version) => version + 1)
     } catch (error) {
       window.alert(error.response?.data?.error || 'Elokuvan kommentointi epäonnistui.')

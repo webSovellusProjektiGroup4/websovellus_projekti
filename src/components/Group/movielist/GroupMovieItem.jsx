@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Button, Paper, Stack, TextField, Typography, Box, Collapse } from '@mui/material'
 import StarRating from '../../Reusables/StarRating.jsx'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 
@@ -11,6 +11,11 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading, onComment
   const location = useLocation()
   const [comment, setComment] = useState(item.my_comment ?? '')
   const [showComments, setShowComments] = useState(false)
+
+  // Pidetään kenttä tallennetun kommentin tahdissa.
+  useEffect(() => {
+    setComment(item.my_comment ?? '')
+  }, [item.my_comment])
 
   function openDetails() {
     navigate(`/movies/${item.tmdb_id}`, { state: { background: location } })
@@ -65,31 +70,47 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading, onComment
               <Button disabled={!item.my_rating || actionLoading} onClick={() => onComment(item.id, comment)}>Tallenna</Button>
             </span>
             {item.comments?.length > 0 && (
-              <Box onClick={(event) => event.stopPropagation()}>
+              <Box onClick={(event) => event.stopPropagation()} sx={{ width: '100%' }}>
                 <Button
                   size="small"
                   onClick={() => setShowComments((open) => !open)}
                   endIcon={showComments ? <ExpandLessIcon /> : <ExpandMoreIcon />}
                   aria-expanded={showComments}
                 >
-                  {showComments ? 'Piilota arviot' : `Näytä muiden arviot (${item.comments.length})`}
+                  {showComments ? 'Piilota arviot' : `Näytä arviot (${item.comments.length})`}
                 </Button>
 
                 <Collapse in={showComments} unmountOnExit>
                   <Stack spacing={1} sx={{ mt: 1, pt: 1, borderTop: 1, borderColor: 'divider' }}>
+                    {/* Kuplat kuten chatissa: oma oikealla primary-värillä. */}
                     {item.comments.map((c) => (
-                      <Stack key={c.username} spacing={0.25}>
-                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                          <Typography variant="body2" fontWeight="bold">{c.username}</Typography>
-                          <StarRating value={c.rating} readOnly size="small" />
-                          <Typography variant="caption" color="text.secondary">
+                      <Box
+                        key={c.username}
+                        sx={{ display: 'flex', justifyContent: c.is_mine ? 'flex-end' : 'flex-start' }}
+                      >
+                        <Paper
+                          elevation={0}
+                          sx={{
+                            px: 2,
+                            py: 1,
+                            maxWidth: '80%',
+                            bgcolor: c.is_mine ? 'primary.main' : 'action.selected',
+                            color: c.is_mine ? 'primary.contrastText' : 'text.primary',
+                            '& .MuiRating-root .MuiRating-iconFilled': c.is_mine ? { color: 'inherit' } : {}
+                          }}
+                        >
+                          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                            <Typography variant="subtitle2" fontWeight={700}>{c.username}</Typography>
+                            <StarRating value={c.rating} readOnly size="small" />
+                          </Stack>
+                          <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                            {c.comment}
+                          </Typography>
+                          <Typography variant="caption" sx={{ display: 'block', textAlign: 'right', opacity: 0.7 }}>
                             {new Date(c.updated_at).toLocaleString('fi-FI', { dateStyle: 'short', timeStyle: 'short' })}
                           </Typography>
-                        </Stack>
-                        <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-                          {c.comment}
-                        </Typography>
-                      </Stack>
+                        </Paper>
+                      </Box>
                     ))}
                   </Stack>
                 </Collapse>
