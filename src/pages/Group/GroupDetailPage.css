@@ -52,6 +52,12 @@
   overflow-wrap: anywhere;
 }
 
+/* Elokuvalistat koko leveydelle, ettei oikea sarake jää tyhjäksi */
+.group-movie-lists {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
 .group-management-dialog .MuiDialog-paper {
   max-width: 500px;
   border-radius: 12px;
@@ -88,3 +94,4 @@
     padding: 16px;
   }
 }
+

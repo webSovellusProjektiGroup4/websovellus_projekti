@@ -43,7 +43,7 @@ function AddToList({ movieId }) {
           select
           label="Elokuvalista"
           value={selectedListId}
-          sx={{ backgroundColor: 'white', width: '300px' }}
+          sx={{ backgroundColor: 'white', width: { xs: 'auto', sm: 300 }, flex: { xs: 1, sm: 'none' }, minWidth: 0 }}
           onChange={(e) => setSelectedListId(e.target.value)}
         >
           {lists.map((list) => (

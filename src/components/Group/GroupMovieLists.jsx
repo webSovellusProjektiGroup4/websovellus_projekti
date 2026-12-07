@@ -190,7 +190,7 @@ async function handleDeleteList(listId) {
 
 
   return (
-    <Paper sx={{ p: 3 }}>
+    <Paper className="group-movie-lists" sx={{ p: { xs: 2, sm: 3 } }}>
       <Stack spacing={2}>
         <Typography variant="h5" component="h2">Ryhmän elokuvalistat</Typography>
 

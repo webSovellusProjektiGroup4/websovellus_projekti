@@ -6,6 +6,7 @@ import { useAuth } from '../../providers/AuthProvider.jsx'
 import CreateGroupButton from '../../components/Group/CreateGroupButton.jsx'
 import {
   Alert,
+  Box,
   Button,
   Container,
   Link,
@@ -124,8 +125,16 @@ function GroupsPage() {
   }
 
   return (
-    <Container component="main" maxWidth="md" sx={{ py: 5 }}>
+    <Container component="main" maxWidth="lg" sx={{ py: { xs: 2, sm: 4 } }}>
       <Stack spacing={4}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+            gap: 4,
+            alignItems: 'start'
+          }}
+        >
         <section>
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
@@ -224,6 +233,7 @@ function GroupsPage() {
             )
           )}
         </section>
+        </Box>
 
         <Button
           type="button"

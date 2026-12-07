@@ -68,5 +68,12 @@
   background-color: #4a4949;
   border-radius: 5px;
   width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+}
 
+@media (max-width: 600px) {
+  .movie-detail-actions {
+    width: 100%;
+  }
 }
