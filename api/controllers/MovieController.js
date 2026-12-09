@@ -1,4 +1,4 @@
-import { fetchPopularMovies, searchMovies, fetchMoviesByGenre } from '../services/movieService.js'
+import { fetchPopularMovies, searchMovies, fetchMoviesByGenre, searchPeople, fetchPersonMovies } from '../services/movieService.js'
 const getPopularMovies = async (req, res, next) => {
   try {
     const popularMovies = await fetchPopularMovies()
@@ -62,4 +62,28 @@ const getSearchMovies = async (req, res, next) => {
   }
 }
 
-export { getPopularMovies, getMovieById, getSearchMovies, getGenreMovies }
+const getSearchPeople = async (req, res, next) => {
+  try {
+    const query = req.query.query?.trim()
+
+    if (!query) {
+      return res.status(400).json({ error: 'Hakusana puuttuu' })
+    }
+
+    const people = await searchPeople(query)
+    res.status(200).json(people)
+  } catch (error) {
+    next(error)
+  }
+}
+
+const getPersonMovies = async (req, res, next) => {
+  try {
+    const person = await fetchPersonMovies(req.params.id)
+    res.status(200).json(person)
+  } catch (error) {
+    next(error)
+  }
+}
+
+export { getPopularMovies, getMovieById, getSearchMovies, getGenreMovies, getSearchPeople, getPersonMovies }

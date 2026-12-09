@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { Button, Stack, TextField } from '@mui/material'
 
-function MovieSearch({ onSearch }) {
+function MovieSearch({
+  onSearch,
+  label = 'Hae elokuvaa',
+  placeholder = 'Kirjoita elokuvan nimi...'
+}) {
   const [searchText, setSearchText] = useState('')
 
   const handleSubmit = (event) => {
@@ -28,8 +32,8 @@ function MovieSearch({ onSearch }) {
       }}
     >
       <TextField
-        label="Hae elokuvaa"
-        placeholder="Kirjoita elokuvan nimi..."
+        label={label}
+        placeholder={placeholder}
         variant="outlined"
         size="small"
         fullWidth

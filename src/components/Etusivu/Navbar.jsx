@@ -32,7 +32,11 @@ function Navbar() {
 
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
 
-          <MovieSearch onSearch={handleSearch} />
+          <MovieSearch
+            onSearch={handleSearch}
+            label="Hae elokuvaa tai näyttelijää"
+            placeholder="Elokuvan tai näyttelijän nimi..."
+          />
         </Box>
 
         {user

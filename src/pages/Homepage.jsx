@@ -5,7 +5,7 @@ import MovieList from '../components/Movielist/MovieList.jsx'
 import MovieSearch from '../components/Movie/MovieSearch.jsx'
 import { useAuth } from '../providers/AuthProvider.jsx'
 import GroupsButton from '../components/Group/GroupsButton.jsx'
-import { Button } from '@mui/material'
+import { Avatar, Button, Chip, Stack } from '@mui/material'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import GenreRow from '../components/Etusivu/GenreRow.jsx'
 
@@ -20,30 +20,73 @@ const GENRES = [
   { id: 18, name: 'Draama' }
 ]
 
+
+const MAX_ACTORS = 8
+
+const MAX_ACTOR_MOVIES = 40
+
 function Homepage() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [movies, setMovies] = useState([])
+  const [actors, setActors] = useState([])
+  const [topActor, setTopActor] = useState(null)
+  const [actorMovies, setActorMovies] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [movieListMode, setMovieListMode] = useState('row')
   const [searchParams] = useSearchParams()
   const searchQuery = searchParams.get('search') ?? ''
+  const actorId = searchParams.get('actor') ?? ''
+  const actorName = searchParams.get('name') ?? ''
 
   const fetchData = async () => {
     setLoading(true)
     setError(null)
+    setActors([])
+    setTopActor(null)
+    setActorMovies([])
 
     try {
-      let response
-      if (searchQuery) {
-        response = await axios.get('/api/movies/search', { params: { query: searchQuery } })
+      if (actorId) {
+        const response = await axios.get(`/api/movies/people/${actorId}/movies`)
+        setMovies(response.data.results)
         setMovieListMode('table')
+      } else if (searchQuery) {
+        const [movieResponse, peopleResponse] = await Promise.all([
+          axios.get('/api/movies/search', { params: { query: searchQuery } }),
+          axios.get('/api/movies/people/search', { params: { query: searchQuery } })
+            .catch(() => null)
+        ])
+
+        setMovies(movieResponse.data.results)
+        setMovieListMode('table')
+
+        const people = peopleResponse?.data?.results ?? []
+        const foundActors = people
+          .filter((person) => person.known_for_department === 'Acting')
+          .slice(0, MAX_ACTORS)
+
+        const normalizedQuery = searchQuery.toLowerCase()
+        const matchingActor = foundActors.find((actor) =>
+          actor.name.toLowerCase().includes(normalizedQuery)
+        )
+
+        if (matchingActor) {
+          try {
+            const actorResponse = await axios.get(`/api/movies/people/${matchingActor.id}/movies`)
+            setTopActor(matchingActor)
+            setActorMovies(actorResponse.data.results.slice(0, MAX_ACTOR_MOVIES))
+          } catch {
+          }
+        }
+
+        setActors(foundActors.filter((actor) => actor.id !== matchingActor?.id))
       } else {
-        response = await axios.get('/api/movies/popular')
-        setMovieListMode('row')       // tai mitä suosituille halutaan
+        const response = await axios.get('/api/movies/popular')
+        setMovies(response.data.results)
+        setMovieListMode('row')       
       }
-      setMovies(response.data.results)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -53,20 +96,67 @@ function Homepage() {
 
   useEffect(() => {
     fetchData()
-  }, [searchQuery])
+  }, [searchQuery, actorId])
+
+  const openActor = (actor) => {
+    navigate(`/?actor=${actor.id}&name=${encodeURIComponent(actor.name)}`)
+  }
+
+  let heading = 'Suositut elokuvat'
+  if (actorId) heading = `Näyttelijän ${actorName} elokuvat`
+  else if (searchQuery) heading = `Hakutulokset: ${searchQuery}`
 
   return (
     <>
 
-      <h2>
-        {searchQuery
-          ? `Hakutulokset: ${searchQuery}`
-          : 'Suositut elokuvat'}
-      </h2>
+      <h2>{heading}</h2>
 
       {loading && <p>Loading...</p>}
 
-      {!loading && !error && movies.length === 0 && (
+      {!loading && !error && topActor && actorMovies.length > 0 && (
+        <>
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+            <Avatar
+              alt={topActor.name}
+              src={topActor.profile_path
+                ? `https://image.tmdb.org/t/p/w185${topActor.profile_path}`
+                : undefined}
+              sx={{ width: 56, height: 56 }}
+            />
+            <h3>Näyttelijän {topActor.name} elokuvat</h3>
+          </Stack>
+          <MovieList movies={actorMovies} mode="table" />
+        </>
+      )}
+
+      {!loading && !error && actors.length > 0 && (
+        <>
+          <h3>{topActor ? 'Muut näyttelijät' : 'Näyttelijät'}</h3>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mb: 2 }}>
+            {actors.map((actor) => (
+              <Chip
+                key={actor.id}
+                label={actor.name}
+                onClick={() => openActor(actor)}
+                avatar={
+                  <Avatar
+                    alt={actor.name}
+                    src={actor.profile_path
+                      ? `https://image.tmdb.org/t/p/w92${actor.profile_path}`
+                      : undefined}
+                  />
+                }
+              />
+            ))}
+          </Stack>
+        </>
+      )}
+
+      {!loading && !error && searchQuery && (topActor || actors.length > 0) && (
+        <h3>Elokuvat nimellä &quot;{searchQuery}&quot;</h3>
+      )}
+
+      {!loading && !error && movies.length === 0 && !topActor && (
         <p>Elokuvia ei löytynyt.</p>
       )}
 
@@ -81,12 +171,12 @@ function Homepage() {
         </div>
       )}
 
-      {!searchQuery && GENRES.map((genre) => (
+      {!searchQuery && !actorId && GENRES.map((genre) => (
         <GenreRow key={genre.id} genreId={genre.id} title={genre.name} />
       ))}
 
-      {searchQuery && (
-        <Button onClick={fetchData}>
+      {(searchQuery || actorId) && (
+        <Button onClick={() => navigate('/')}>
           Takaisin etusivulle
         </Button>
       )}
