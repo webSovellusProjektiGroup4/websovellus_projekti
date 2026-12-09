@@ -125,12 +125,12 @@ function MovieListsPage() {
           </Stack>
         </Paper>
 
-        <Box>
-          <Stack spacing={3}>
-
-            <Typography variant="h5" component="h2">
-              Luomasi elokuvalistat
-            </Typography>
+     <Box>
+      <Stack spacing={3}>
+        <Typography variant="h5" component="h2">
+          Luomasi elokuvalistat
+        </Typography>
+            
 
             {actionError && (
               <Alert severity="error" role="alert">
@@ -185,7 +185,7 @@ function MovieListsPage() {
                 ))}
               </Box>
             )}
-          </Stack>
+           </Stack>
         </Box>
 
         <Box>

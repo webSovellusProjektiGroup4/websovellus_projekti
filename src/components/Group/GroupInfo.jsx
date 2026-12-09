@@ -18,7 +18,6 @@ function GroupInfo({ group, onManage }) {
           Roolisi ryhmässä: {group.role}
         </Typography>
 
-        {/* Hallintapainike näkyy vain ylläpitäjälle. */}
         {group.role === 'admin' && (
           <Button
             className="group-manage-button"

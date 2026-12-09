@@ -82,14 +82,16 @@ function GroupMovieSearch({ onAddMovie }) {
       </Button>
       {open && (
         <Stack spacing={2}>
-          <Stack component="form" onSubmit={searchMovies} spacing={1}>
+          <Stack component="form" onSubmit={searchMovies} direction={{ xs: 'column', sm: 'row' }} spacing={1}>
             <TextField
               label="Hae elokuvaa nimellä"
               placeholder="Esim. Batman"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              size="small"
+              fullWidth
             />
-            <Button type="submit" variant="contained" disabled={!query.trim() || searching}>
+            <Button type="submit" variant="contained" disabled={!query.trim() || searching} sx={{ flexShrink: 0 }}>
               {searching ? 'Haetaan...' : 'Hae elokuvia'}
             </Button>
           </Stack>

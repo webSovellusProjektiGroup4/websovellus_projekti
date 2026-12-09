@@ -85,7 +85,7 @@ function Homepage() {
       } else {
         const response = await axios.get('/api/movies/popular')
         setMovies(response.data.results)
-        setMovieListMode('row')       
+        setMovieListMode('row')
       }
     } catch (err) {
       setError(err.message)

@@ -33,7 +33,6 @@ function MovieDetailPage() {
     return () => { document.body.style.overflow = '' }
   }, [])
 
-  // takaisin sivulle, jolta tultiin
   const close = () => (location.state?.background ? navigate(-1) : navigate('/'))
 
   if (!movie) return <div className="movie-detail">Ladataan...</div>

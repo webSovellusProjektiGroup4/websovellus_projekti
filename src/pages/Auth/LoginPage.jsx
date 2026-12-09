@@ -3,7 +3,7 @@ import { useState } from 'react'
 import './LoginAndRegisterPage.css'
 import { useAuth } from '../../providers/AuthProvider.jsx'
 import { useNavigate,useLocation, Link as RouterLink } from 'react-router-dom'
-import { Button, Container, Link, Paper, Stack, TextField, Typography } from '@mui/material'
+import {Alert, Button, Container, Link, Paper, Stack, TextField, Typography } from '@mui/material'
 
 
 
@@ -39,6 +39,13 @@ function LoginPage() {
           <Button type="submit" variant = "contained" >
             Kirjaudu
           </Button>
+
+          {/* Näytetään virheilmoitus, jos kirjautuminen epäonnistuu */}
+          {error && (
+            <Alert severity="error" role="alert">
+              {error}
+            </Alert>
+          )}
           <Button type="button" onClick={() => navigate('/', { replace: true })}>
             Takaisin etusivulle
           </Button>

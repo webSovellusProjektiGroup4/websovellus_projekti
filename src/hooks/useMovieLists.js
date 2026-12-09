@@ -24,7 +24,6 @@ function useMovieLists(user) {
   const [actionError, setActionError] = useState('')
   const [actionLoading, setActionLoading] = useState(false)
 
-  // Haetaan käyttäjän omat elokuvalistat
   const fetchLists = useCallback(async () => {
     setLoadingLists(true)
 
@@ -47,7 +46,6 @@ function useMovieLists(user) {
     }
   }, [user, fetchLists])
 
-  // Uuden elokuvalistan luominen
   const handleSubmit = async (event) => {
     event.preventDefault()
 
@@ -80,7 +78,6 @@ function useMovieLists(user) {
     }
   }
 
-  // Listan avaaminen ja sen elokuvien hakeminen
   const handleOpenList = async (listId) => {
     if (openListId === listId) {
       setOpenListId(null)
@@ -107,7 +104,6 @@ function useMovieLists(user) {
     }
   }
 
-  // Listan muokkaamisen aloittaminen
   const startEditing = (list) => {
     setEditingListId(list.id)
     setEditName(list.name)
@@ -115,7 +111,6 @@ function useMovieLists(user) {
     setActionError('')
   }
 
-  // Listan nimen ja näkyvyyden päivittäminen
   const handleUpdateList = async (listId) => {
     setActionLoading(true)
     setActionError('')
@@ -137,7 +132,6 @@ function useMovieLists(user) {
     }
   }
 
-  // Kokonaisen elokuvalistan poistaminen
   const handleDeleteList = async (listId) => {
     const confirmed = window.confirm(
       'Haluatko varmasti poistaa tämän listan?'
@@ -170,7 +164,6 @@ function useMovieLists(user) {
     }
   }
 
-  // Yksittäisen elokuvan poistaminen listalta
   const handleRemoveMovie = async (listId, tmdbId) => {
     setActionLoading(true)
     setActionError('')
@@ -194,7 +187,6 @@ function useMovieLists(user) {
     }
   }
 
-  // Julkisen tai linkillä jaettavan listan linkki
   const handleCopyShareLink = async (listId) => {
     const shareUrl =
       `${window.location.origin}/shared/lists/${listId}`

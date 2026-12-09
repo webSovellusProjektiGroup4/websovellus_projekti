@@ -6,10 +6,8 @@ const createGroup = async (name, visibility, creatorId) => {
   const client = await pool.connect()
 
   try {
-    // Aloitetaan transaktio
     await client.query('BEGIN')
 
-    // Tallennetaan uusi ryhmä
     const groupResult = await client.query(
       `INSERT INTO groups (name, visibility, creator_id)
        VALUES ($1, $2, $3)
@@ -17,7 +15,6 @@ const createGroup = async (name, visibility, creatorId) => {
       [name, visibility, creatorId]
     )
 
-    // Otetaan talteen juuri luotu ryhmä ja sen tietokannan antama id
     const group = groupResult.rows[0]
 
     // Lisätään ryhmän luoja ryhmään ylläpitäjäksi
@@ -27,18 +24,14 @@ const createGroup = async (name, visibility, creatorId) => {
       [group.id, creatorId]
     )
 
-    // Molemmat tallennukset onnistuivat, joten vahvistetaan ne
     await client.query('COMMIT')
 
     return group
   } catch (error) {
-    // Jos jokin epäonnistui, perutaan transaktio
     await client.query('ROLLBACK')
 
-    // Välitetään virhe seuraavan koodikerroksen käsiteltäväksi
     throw error
   } finally {
-    // Palautetaan yhteys pooliin aina, myös virhetilanteessa
     client.release()
   }
 }
@@ -153,7 +146,6 @@ const createGroupInvitation = async (groupId, invitedBy, tokenHash, expiresAt) =
     const client = await pool.connect()
     
   try {
-    // Aloitetaan transaktio
     await client.query('BEGIN')
 
   const result = await client.query(
@@ -215,12 +207,10 @@ const getGroupVisibility = async (groupId) => {
   return result.rows[0]?.visibility ?? null   
 }
 
-//PRIVATE GROUP funktiot
 const createJoinRequest = async (groupId, userId, invitationId) => {
    const client = await pool.connect()
     
   try {
-    // Aloitetaan transaktio
     await client.query('BEGIN')
 
     const result = await client.query(

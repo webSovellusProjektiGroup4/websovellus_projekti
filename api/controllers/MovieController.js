@@ -23,7 +23,6 @@ const getMovieById = async (req, res, next) => {
     const API_TOKEN = process.env.TMDB_API_TOKEN
 
     const response = await fetch(
-      //Lisätäänhakuun credits, videot
       `https://api.themoviedb.org/3/movie/${id}?language=fi-FI&append_to_response=credits,videos&include_video_language=fi,en`,
       {
         headers: { Authorization: `Bearer ${API_TOKEN}` }

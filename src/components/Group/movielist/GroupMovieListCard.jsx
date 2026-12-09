@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Alert, Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, IconButton, MenuItem, Paper, Stack, TextField, Tooltip, Typography } from '@mui/material'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import ExpandLessIcon from '@mui/icons-material/ExpandLess'
+import DeleteIcon from '@mui/icons-material/DeleteOutlineOutlined'
 import GroupMovieSearch from './GroupMovieSearch.jsx'
 import GroupMovieItem from './GroupMovieItem.jsx'
 
@@ -10,7 +13,6 @@ function GroupMovieListCard({
 }) {
   const [sortBy, setSortBy] = useState('rating')
 
-  // Säilytetään tiimikaverin kuusi eri järjestämistapaa.
   const sortedItems = useMemo(() => {
     const copy = [...items]
     switch (sortBy) {
@@ -34,29 +36,37 @@ function GroupMovieListCard({
   }, [items, sortBy])
 
   return (
-    <Paper variant="outlined" sx={{ p: 2 }}>
+    <Paper variant="outlined" sx={{ p: { xs: 1, sm: 2 } }}>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
         <Button
           onClick={onToggle}
           aria-expanded={open}
-          sx={{ 
-            justifyContent: 'space-between', 
-            flex: 1, 
-            textAlign: 'left' }}
+          endIcon={open ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+          sx={{
+            justifyContent: 'space-between',
+            flex: 1,
+            minWidth: 0,
+            textAlign: 'left',
+            overflowWrap: 'anywhere'
+          }}
         >
-          {list.name} {open ? '▲' : '▼'}
+          {list.name}
         </Button>
 
         {role === 'admin' && (
-          <Button 
-          color="error" 
-          variant="outlined" 
-          size="small" 
-          disabled={actionLoading} 
-          onClick={onDelete}
-          >
-            Poista lista
-          </Button>
+          <Tooltip title="Poista lista">
+            <span>
+              <IconButton
+                color="error"
+                size="small"
+                aria-label="Poista lista"
+                disabled={actionLoading}
+                onClick={onDelete}
+              >
+                <DeleteIcon />
+              </IconButton>
+            </span>
+          </Tooltip>
         )}
       </Stack>
 
@@ -71,6 +81,7 @@ function GroupMovieListCard({
             label="Järjestä"
             value={sortBy}
             onChange={(event) => setSortBy(event.target.value)}
+            sx={{ maxWidth: { sm: 260 } }}
           >
             <MenuItem value="rating">Paras arvio</MenuItem>
             <MenuItem value="count">Eniten arvioita</MenuItem>
@@ -85,17 +96,28 @@ function GroupMovieListCard({
           {!loading && !error && items.length === 0 && (
             <Typography>Listalla ei ole elokuvia.</Typography>
           )}
-          {!loading && !error && sortedItems.map((item) => (
-            <GroupMovieItem
-              key={item.id}
-              item={item}
-              role={role}
-              actionLoading={actionLoading}
-              onRate={onRateMovie}
-              onRemove={onRemoveMovie}
-              onComment={onSaveComment}
-            />
-          ))}
+          {!loading && !error && sortedItems.length > 0 && (
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+                gap: 2,
+                alignItems: 'start'
+              }}
+            >
+              {sortedItems.map((item) => (
+                <GroupMovieItem
+                  key={item.id}
+                  item={item}
+                  role={role}
+                  actionLoading={actionLoading}
+                  onRate={onRateMovie}
+                  onRemove={onRemoveMovie}
+                  onComment={onSaveComment}
+                />
+              ))}
+            </Box>
+          )}
         </Stack>
       )}
     </Paper>

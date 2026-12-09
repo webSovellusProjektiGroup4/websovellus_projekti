@@ -5,7 +5,6 @@ import {
   DialogTitle, Stack, TextField
 } from '@mui/material'
 
-// Listan nimen kysyminen ja tallentaminen tapahtuvat omassa dialogissa.
 function CreateMovieListDialog({ groupId, open, onClose, onCreated }) {
   const [name, setName] = useState('')
   const [saving, setSaving] = useState(false)

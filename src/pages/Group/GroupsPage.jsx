@@ -1,4 +1,3 @@
-// useEffect käynnistää ryhmien haun; useState säilyttää ryhmät ja käyttöliittymän tilat.
 import { useEffect, useState } from 'react'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
@@ -7,6 +6,7 @@ import { useAuth } from '../../providers/AuthProvider.jsx'
 import CreateGroupButton from '../../components/Group/CreateGroupButton.jsx'
 import {
   Alert,
+  Box,
   Button,
   Container,
   Link,
@@ -19,17 +19,14 @@ import {
   Typography
 } from '@mui/material'
 
-function GroupsPage() { //  Määritellään komponentti, joka näyttää käyttäjän omat ryhmät ja julkiset ryhmät.
-  // user kertoo kirjautumistilan; authLoading kertoo, odotetaanko sen tarkistusta.
+function GroupsPage() {
   const { user, loading: authLoading } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
-  // Omien ryhmien lista, julkiset hakutulokset ja hakukentän teksti.
   const [groups, setGroups] = useState([])
   const [publicGroups, setPublicGroups] = useState(undefined) //arvoa ei ole määritelty
   const [publicGroupSearch, setPublicGroupSearch] = useState('')
-  // Sivun lataus- ja virhetilat.
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [publicError, setPublicError] = useState('')
@@ -62,7 +59,6 @@ function GroupsPage() { //  Määritellään komponentti, joka näyttää käytt
     fetchGroups()
   }, [authLoading, user]) //riippuvuustaulukko
 
-  // Hakee julkiset ryhmät nykyisellä hakusanalla.
   async function fetchPublicGroups() {
     setPublicError('')
 
@@ -76,7 +72,6 @@ function GroupsPage() { //  Määritellään komponentti, joka näyttää käytt
     }
   }
 
-  // Liittää käyttäjän ryhmään ja avaa ryhmän sivun, jos pyyntö onnistuu.
   async function joinGroup(groupId) {
     setPublicError('')
 
@@ -93,7 +88,6 @@ function GroupsPage() { //  Määritellään komponentti, joka näyttää käytt
     navigate('/login', { state: { from: location.pathname } })
   }
 
-  // Valitaan omien ryhmien alueelle sisältö latauksen ja kirjautumistilan mukaan.
   let pageContent
 
   if (authLoading || loading) {
@@ -112,7 +106,6 @@ function GroupsPage() { //  Määritellään komponentti, joka näyttää käytt
   } else if (groups.length === 0) {
     pageContent = <Typography>Sinulla ei ole vielä ryhmiä.</Typography>
   } else {
-    // map luo listaan yhden rivin jokaista omaa ryhmää kohti.
     pageContent = (
       <List disablePadding>
         {groups.map((group) => (
@@ -132,9 +125,16 @@ function GroupsPage() { //  Määritellään komponentti, joka näyttää käytt
   }
 
   return (
-    <Container component="main" maxWidth="md" sx={{ py: 5 }}>
-      {/* Stack asettelee sivun osiot pystysuuntaan ja lisää niiden väliin tilaa. */}
+    <Container component="main" maxWidth="lg" sx={{ py: { xs: 2, sm: 4 } }}>
       <Stack spacing={4}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+            gap: 4,
+            alignItems: 'start'
+          }}
+        >
         <section>
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
@@ -154,7 +154,6 @@ function GroupsPage() { //  Määritellään komponentti, joka näyttää käytt
             Julkiset ryhmät
           </Typography>
 
-          {/* Hakulomake hakee ryhmät Enterillä tai Hae-painikkeella. */}
           <Paper
             component="form"
             onSubmit={(event) => {
@@ -234,6 +233,7 @@ function GroupsPage() { //  Määritellään komponentti, joka näyttää käytt
             )
           )}
         </section>
+        </Box>
 
         <Button
           type="button"

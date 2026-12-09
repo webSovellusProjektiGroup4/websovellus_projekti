@@ -34,7 +34,6 @@ app.use('/api/lists', movieListRouter)
 app.use('/api/groups', groupMessageRoutes)
 
 
-// Health check endpoint for database connectivity
 app.get('/api/health', async (req, res) => {
   try {
     const { pool } = await import('./models/db.js')

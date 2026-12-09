@@ -6,6 +6,19 @@
   text-align: center;
 }
 
+/* Reunat tulevat page-contentilta, ei tuplana sivujen Containereista */
+.page-content .MuiContainer-root {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Puhelimessa pienemmät reunat, jotta sisällölle jää tilaa */
+@media (max-width: 600px) {
+  .page-content {
+    padding: 0.75rem;
+  }
+}
+
 .logo {
   height: 6em;
   padding: 1.5em;

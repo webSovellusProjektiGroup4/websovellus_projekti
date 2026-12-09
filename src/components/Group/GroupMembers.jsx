@@ -44,13 +44,12 @@ const handleConfirm = () => {
       </Typography>
 
       <List>
-        {/* Jokaisesta jäsenestä muodostetaan yksi listan rivi. */}
         {members.map((member) => (
           <ListItem key={member.id ?? member.username}>
 
             <Typography>
               {member.username} ({member.role},{' '}
-              {new Date(member.joined_at).toLocaleString('fi-FI', { //suomen kielellä suomen alueella.
+              {new Date(member.joined_at).toLocaleString('fi-FI', {
 
                 dateStyle: 'short',
                 timeStyle: 'short'
@@ -59,7 +58,6 @@ const handleConfirm = () => {
               )
             </Typography>
 
-            {/* Ylläpitäjä voi poistaa muita jäseniä. */}
             {isAdmin && member.id !== currentUserId && (
               <Button
                 variant="outlined"
@@ -70,7 +68,6 @@ const handleConfirm = () => {
               </Button>
             )}
 
-            {/* Jokainen jäsen voi poistua ryhmästä omalta riviltään. */}
             {member.id === currentUserId && (
               <Button
                 variant="outlined"

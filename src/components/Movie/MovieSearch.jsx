@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import { Button, Stack, TextField } from '@mui/material'
 
+// direction: kenttä ja nappi allekkain (column) vai vierekkäin (row).
+// Oletuksena allekkain puhelimessa ja vierekkäin leveämmällä näytöllä.
+// label ja placeholder: hakukentän tekstit (oletuksena elokuvahaku).
 function MovieSearch({
   onSearch,
+  direction = { xs: 'column', sm: 'row' },
   label = 'Hae elokuvaa',
   placeholder = 'Kirjoita elokuvan nimi...'
 }) {
@@ -22,7 +26,7 @@ function MovieSearch({
     <Stack
       component="form"
       onSubmit={handleSubmit}
-      direction={{ xs: 'column', sm: 'row' }}
+      direction={direction}
       spacing={2}
       sx={{
         width: '100%',

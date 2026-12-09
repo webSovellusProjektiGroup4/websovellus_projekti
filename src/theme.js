@@ -38,7 +38,6 @@ const theme = createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true }
     },
-    // Lomakekentät koko leveydelle ja pienemmällä korkeudella oletuksena
     MuiTextField: {
       defaultProps: { fullWidth: true, size: 'small' }
     }

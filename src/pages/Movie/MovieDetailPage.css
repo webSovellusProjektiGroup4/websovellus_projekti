@@ -25,11 +25,42 @@
   flex-direction: row;
   gap: 32px;
   align-items: flex-start;
-  @media (max-width: 700px) {
+}
+
+/* Juliste ei saa viedä tekstiltä tilaa */
+.movie-detail-top img {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 300px;
+  border-radius: 8px;
+}
+
+/* Puhelimessa juliste ja teksti allekkain */
+@media (max-width: 700px) {
   .movie-detail-top {
-    flex-direction: column;  
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .movie-detail-top img {
+    max-width: 220px;
   }
 }
+
+/* Puhelimessa yläpalkki on kahden rivin korkuinen ja peittäisi kerroksen yläosan
+   ja sulkunapin, joten elokuvan tiedot avataan koko näytön kokoisena palkin päälle. */
+@media (max-width: 600px) {
+  .movie-detail {
+    top: 0;
+    z-index: 1200;
+    padding: 56px 16px 24px;
+  }
+
+  .movie-detail-close {
+    top: 8px;
+    z-index: 1201;
+  }
 }
 
 .movie-detail-actions {
@@ -37,5 +68,12 @@
   background-color: #4a4949;
   border-radius: 5px;
   width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+}
 
+@media (max-width: 600px) {
+  .movie-detail-actions {
+    width: 100%;
+  }
 }

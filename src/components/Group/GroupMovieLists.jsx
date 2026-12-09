@@ -12,7 +12,8 @@ import {
   DialogTitle,
   DialogContent,
   DialogContentText,
-  DialogActions
+  DialogActions,
+  Snackbar
 } from '@mui/material'
 
 // Ryhmän kaikkien listojen ja avoimen listan tietojen omistaja.
@@ -32,8 +33,8 @@ function GroupMovieLists({ groupId, role }) {
   
   const [refreshVersion, setRefreshVersion] = useState(0)
   const [activeAction, setActiveAction] = useState(false)
+  const [toast, setToast] = useState('')
 
-  // Hae ryhmän listat ryhmän vaihtuessa.
   useEffect(() => {
     let cancelled = false
     setLoadingLists(true)
@@ -57,22 +58,24 @@ function GroupMovieLists({ groupId, role }) {
     return () => { cancelled = true }
   }, [groupId])
 
-  // Listan vaihto, lisääminen tai arviointi käynnistää tietojen uudelleenhaun.
+  // Lista tyhjennetään vain, kun avattu lista vaihtuu.
+  useEffect(() => {
+    setListItems([])
+    setItemsError('')
+    setItemsLoading(selectedListId !== null)
+  }, [groupId, selectedListId])
+
+  // Lisäys ja arviointi päivittävät listan hiljaa taustalla.
   // Siivous estää edellisen listan myöhäistä vastausta ylikirjoittamasta uutta listaa.
   useEffect(() => {
     let cancelled = false
-    setListItems([])
-    setItemsError('')
+    if (selectedListId === null) return () => { cancelled = true }
 
-    if (selectedListId === null) {
-      setItemsLoading(false)
-      return () => { cancelled = true }
-    }
-
-    setItemsLoading(true)
     axios.get(`/api/groups/${groupId}/lists/${selectedListId}/items`)
       .then((response) => {
-        if (!cancelled) setListItems(response.data.items ?? [])
+        if (cancelled) return
+        setListItems(response.data.items ?? [])
+        setItemsError('')
       })
       .catch(() => {
         if (!cancelled) setItemsError('Listan elokuvien hakeminen epäonnistui.')
@@ -89,7 +92,6 @@ function GroupMovieLists({ groupId, role }) {
     setSuccess(`Lista "${newList.name}" luotiin!`)
   }
 
-  // Uuden elokuvan lisääminen olemassa olevaa API-reittiä käyttäen.
   async function handleAddMovie(listId, movie) {
     await axios.post(`/api/groups/${groupId}/lists/${listId}/items`, {
       tmdbId: movie.id
@@ -97,19 +99,26 @@ function GroupMovieLists({ groupId, role }) {
     setRefreshVersion((version) => version + 1)
   }
 
-  // Säilytetään tiimikaverin tekemä arviointitoiminto ja rating-API.
+  function updateItem(itemId, changes) {
+    setListItems((previous) =>
+      previous.map((item) => item.id === itemId ? { ...item, ...changes } : item))
+  }
+
   async function handleRateMovie(listId, itemId, rating) {
     if (activeAction) return
     setActiveAction(true)
+    // Tähdet päivittyvät heti, keskiarvo taustahaun jälkeen.
+    updateItem(itemId, { my_rating: rating })
     try {
       await axios.put(
         `/api/groups/${groupId}/lists/${listId}/items/${itemId}/rating`,
         { rating }
       )
-      setRefreshVersion((version) => version + 1)
+      setToast('Arviointi tallennettu')
     } catch (error) {
       window.alert(error.response?.data?.error || 'Elokuvan arviointi epäonnistui.')
     } finally {
+      setRefreshVersion((version) => version + 1)
       setActiveAction(false)
     }
   }
@@ -118,11 +127,13 @@ function GroupMovieLists({ groupId, role }) {
     if (activeAction) return
     setActiveAction(true)
     try {
-      await axios.put(
+      const response = await axios.put(
         `/api/groups/${groupId}/lists/${listId}/items/${itemId}/comment`,
         { comment }
       )
+      updateItem(itemId, { my_comment: response.data.comment })
       setRefreshVersion((version) => version + 1)
+      setToast(response.data.comment ? 'Kommentti tallennettu' : 'Kommentti poistettu')
     } catch (error) {
       window.alert(error.response?.data?.error || 'Elokuvan kommentointi epäonnistui.')
     } finally {
@@ -147,7 +158,6 @@ function GroupMovieLists({ groupId, role }) {
 
 
 
-  // Suorittaa listan poistamisen vasta vahvistuksen jälkeen.
 async function handleDeleteList(listId) {
   if (role !== 'admin' || activeAction) return
 
@@ -156,18 +166,15 @@ async function handleDeleteList(listId) {
   try {
     await axios.delete(`/api/groups/${groupId}/lists/${listId}`)
 
-    // Poistetaan lista Reactin muistista.
     setLists((previous) =>
       previous.filter((list) => list.id !== listId)
     )
 
-    // Jos poistettu lista oli avattuna, tyhjennetään sen tiedot.
     if (selectedListId === listId) {
       setSelectedListId(null)
       setListItems([])
     }
 
-    // Suljetaan vahvistusikkuna.
     setListToDelete(null)
 
   } catch (error) {
@@ -183,7 +190,7 @@ async function handleDeleteList(listId) {
 
 
   return (
-    <Paper sx={{ p: 3 }}>
+    <Paper className="group-movie-lists" sx={{ p: { xs: 2, sm: 3 } }}>
       <Stack spacing={2}>
         <Typography variant="h5" component="h2">Ryhmän elokuvalistat</Typography>
 
@@ -231,7 +238,6 @@ async function handleDeleteList(listId) {
         onCreated={handleListCreated}
       />
 
-      {/* Listan poistamisen vahvistusikkuna */}
       <Dialog
         open={listToDelete !== null}
         onClose={() => {
@@ -265,6 +271,17 @@ async function handleDeleteList(listId) {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <Snackbar
+        open={toast !== ''}
+        autoHideDuration={2500}
+        onClose={() => setToast('')}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert severity="success" variant="filled" onClose={() => setToast('')}>
+          {toast}
+        </Alert>
+      </Snackbar>
     </Paper>
   )
 }
