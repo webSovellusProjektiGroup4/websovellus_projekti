@@ -42,8 +42,19 @@ function AddToList({ movieId }) {
         <TextField
           select
           label="Elokuvalista"
+          variant="filled"
           value={selectedListId}
-          sx={{ backgroundColor: 'white', width: { xs: 'auto', sm: 300 }, flex: { xs: 1, sm: 'none' }, minWidth: 0 }}
+          sx={{
+            backgroundColor: 'white',
+            width: '300px',
+            borderRadius: 1,
+            '& .MuiInputLabel-root': {
+              color: '#555'
+            },
+            '& .MuiInputLabel-root.Mui-focused': {
+              color: '#333'
+            }
+          }}
           onChange={(e) => setSelectedListId(e.target.value)}
         >
           {lists.map((list) => (
