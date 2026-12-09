@@ -41,7 +41,12 @@ function Navbar() {
         {/* Puhelimessa haku täyttää rivin, mutta kapenee niin, että kirjautumisnappi mahtuu viereen.
             Perusleveys 180px pakottaa haun rivinvaihdon jälkeiselle riville (0 mahtuisi välielementin viereen). */}
         <Box sx={{ display: 'flex', alignItems: 'center', flex: { xs: '1 1 180px', sm: '0 1 auto' }, minWidth: 0 }}>
-          <MovieSearch onSearch={handleSearch} direction="row" />
+          <MovieSearch
+            onSearch={handleSearch}
+            direction="row"
+            label="Hae elokuvaa tai näyttelijää"
+            placeholder="Elokuvan tai näyttelijän nimi..."
+          />
         </Box>
 
         {user

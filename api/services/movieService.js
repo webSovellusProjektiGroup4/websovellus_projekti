@@ -59,6 +59,56 @@ const searchMovies = async (query) => {
   return movies
 }
 
+// Näyttelijähaku TMDB:stä
+const searchPeople = async (query) => {
+  const response = await fetch(
+    `https://api.themoviedb.org/3/search/person?query=${encodeURIComponent(query)}&language=fi-FI`,
+    { headers: { Authorization: `Bearer ${API_TOKEN}` } }
+  )
+
+  if (!response.ok) {
+    const error = new Error(`TMDB-haku epäonnistui (${response.status})`)
+    error.status = 502
+    throw error
+  }
+
+  return response.json()
+}
+
+// Näyttelijän tiedot ja elokuvat, joissa hän on näytellyt
+const fetchPersonMovies = async (personId) => {
+  const response = await fetch(
+    `https://api.themoviedb.org/3/person/${personId}?language=fi-FI&append_to_response=movie_credits`,
+    { headers: { Authorization: `Bearer ${API_TOKEN}` } }
+  )
+
+  if (!response.ok) {
+    const error = new Error(`Näyttelijän haku epäonnistui (${response.status})`)
+    error.status = response.status === 404 ? 404 : 502
+    throw error
+  }
+
+  const person = await response.json()
+
+  // Poistetaan tuplat (sama elokuva voi olla mukana useaan kertaan eri rooleilla)
+  // ja järjestetään suosituimmasta alkaen.
+  const seen = new Set()
+  const movies = (person.movie_credits?.cast ?? [])
+    .filter((movie) => {
+      if (seen.has(movie.id)) return false
+      seen.add(movie.id)
+      return true
+    })
+    .sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))
+
+  return {
+    id: person.id,
+    name: person.name,
+    profile_path: person.profile_path,
+    results: movies
+  }
+}
+
 // Muistissa pidettävä välimuisti elokuvien nimille ja julisteille.
 // Ryhmächat hakee viestit 5 s välein, joten ilman tätä sama elokuva haettaisiin TMDB:stä jatkuvasti.
 const movieDetailsCache = new Map()
@@ -109,4 +159,4 @@ const fetchMovieDetails = async (tmdbId) => {
 }
 
 
-export { fetchPopularMovies, searchMovies, fetchMovieDetails, fetchMoviesByGenre }
+export { fetchPopularMovies, searchMovies, fetchMovieDetails, fetchMoviesByGenre, searchPeople, fetchPersonMovies }

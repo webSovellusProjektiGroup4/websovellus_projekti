@@ -3,7 +3,13 @@ import { Button, Stack, TextField } from '@mui/material'
 
 // direction: kenttä ja nappi allekkain (column) vai vierekkäin (row).
 // Oletuksena allekkain puhelimessa ja vierekkäin leveämmällä näytöllä.
-function MovieSearch({ onSearch, direction = { xs: 'column', sm: 'row' } }) {
+// label ja placeholder: hakukentän tekstit (oletuksena elokuvahaku).
+function MovieSearch({
+  onSearch,
+  direction = { xs: 'column', sm: 'row' },
+  label = 'Hae elokuvaa',
+  placeholder = 'Kirjoita elokuvan nimi...'
+}) {
   const [searchText, setSearchText] = useState('')
 
   const handleSubmit = (event) => {
@@ -30,8 +36,8 @@ function MovieSearch({ onSearch, direction = { xs: 'column', sm: 'row' } }) {
       }}
     >
       <TextField
-        label="Hae elokuvaa"
-        placeholder="Kirjoita elokuvan nimi..."
+        label={label}
+        placeholder={placeholder}
         variant="outlined"
         size="small"
         fullWidth
