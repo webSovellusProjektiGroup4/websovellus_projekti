@@ -1,7 +1,5 @@
 import { pool } from './db.js'
 
-
-
 const createGroup = async (name, visibility, creatorId) => {
   const client = await pool.connect()
 
@@ -80,6 +78,39 @@ const getGroupForUser = async (groupId, userId) => {
   return result.rows[0]
 }
 
+const getGroupSharedMovies = async (groupId) => {
+  const result = await pool.query(
+    `SELECT p.id,
+       p.created_at,
+       p.user_id,
+       u.username,
+       mv.tmdb_id,
+       COALESCE(
+         json_agg(
+           json_build_object(
+             'id', c.id,
+             'user_id', c.user_id,
+             'username', cu.username,
+             'content', c.content,
+             'created_at', c.created_at
+           ) ORDER BY c.created_at, c.id
+         ) FILTER (WHERE c.id IS NOT NULL),
+         '[]'
+       ) AS comments
+      FROM group_posts p
+      JOIN users u ON u.id = p.user_id
+      JOIN movies mv ON mv.id = p.movie_id
+      LEFT JOIN group_comments c ON c.post_id = p.id
+      LEFT JOIN users cu ON cu.id = c.user_id
+      WHERE p.group_id = $1
+      GROUP BY p.id, u.username, mv.tmdb_id
+      ORDER BY p.created_at DESC, p.id DESC`,
+    [groupId]
+  )
+
+  return result.rows
+}
+
 const searchPublicGroups = async (search, userId) => {
   const result = await pool.query(
     `SELECT g.id,
@@ -99,10 +130,6 @@ const searchPublicGroups = async (search, userId) => {
   )
   return result.rows
 }
-
-
-
-
 
 const getGroupMembers = async (groupId) => {
   const result = await pool.query(
@@ -143,20 +170,20 @@ const countGroupAdmins = async (groupId) => {
 }
 
 const createGroupInvitation = async (groupId, invitedBy, tokenHash, expiresAt) => {
-    const client = await pool.connect()
-    
+  const client = await pool.connect()
+
   try {
     await client.query('BEGIN')
 
-  const result = await client.query(
-    `INSERT INTO group_invitations (group_id, invited_by, token_hash, expires_at)
+    const result = await client.query(
+      `INSERT INTO group_invitations (group_id, invited_by, token_hash, expires_at)
      VALUES ($1, $2, $3, $4)
      RETURNING id, group_id, expires_at`,
-    [groupId, invitedBy, tokenHash, expiresAt]
-  )
-  await client.query('COMMIT')
+      [groupId, invitedBy, tokenHash, expiresAt]
+    )
+    await client.query('COMMIT')
 
-  return result.rows[0]
+    return result.rows[0]
   } catch (error) {
     await client.query('ROLLBACK')
     throw error
@@ -178,17 +205,17 @@ const findValidGroupInvitation = async (tokenHash) => {
 
 const addGroupMember = async (groupId, userId) => {
   const client = await pool.connect()
-    
+
   try {
     await client.query('BEGIN')
-//TÄmä insert tarkistaa myös ettei tee mitään jos käyttäjä on jo ryhmssä
+    //TÄmä insert tarkistaa myös ettei tee mitään jos käyttäjä on jo ryhmssä
     const result = await client.query(
       `INSERT INTO group_members (group_id, user_id) VALUES ($1, $2)
       ON CONFLICT (group_id, user_id) DO NOTHING
       RETURNING id`,
       [groupId, userId]
     )
-        await client.query('COMMIT')
+    await client.query('COMMIT')
 
     return result.rows[0] ?? null
   } catch (error) {
@@ -200,16 +227,13 @@ const addGroupMember = async (groupId, userId) => {
 }
 
 const getGroupVisibility = async (groupId) => {
-  const result = await pool.query(
-    'SELECT visibility FROM groups WHERE id = $1',
-    [groupId]
-  )
-  return result.rows[0]?.visibility ?? null   
+  const result = await pool.query('SELECT visibility FROM groups WHERE id = $1', [groupId])
+  return result.rows[0]?.visibility ?? null
 }
 
 const createJoinRequest = async (groupId, userId, invitationId) => {
-   const client = await pool.connect()
-    
+  const client = await pool.connect()
+
   try {
     await client.query('BEGIN')
 
@@ -223,7 +247,6 @@ const createJoinRequest = async (groupId, userId, invitationId) => {
     await client.query('COMMIT')
 
     return result.rows[0] ?? null
-
   } catch (error) {
     await client.query('ROLLBACK')
     throw error
@@ -261,7 +284,7 @@ const decideJoinRequest = async (requestId, groupId, status, adminId) => {
     const request = result.rows[0]
     if (!request) {
       await client.query('ROLLBACK')
-      return null    // ei löytynyt  tai toisen ryhmän tai on jo käsitelty
+      return null // ei löytynyt  tai toisen ryhmän tai on jo käsitelty
     }
 
     // Hyväksytty → lisätään jäseneksi samassa transaktiossa
@@ -283,10 +306,21 @@ const decideJoinRequest = async (requestId, groupId, status, adminId) => {
   }
 }
 
-
-
-
-export { createGroup, getGroupsForUser, getGroupForUser, createGroupInvitation, 
-  findValidGroupInvitation, addGroupMember, getGroupMember, getGroupMembers, 
-  searchPublicGroups, getGroupVisibility, createJoinRequest, getPendingJoinRequests,
-  decideJoinRequest, removeGroupMember, countGroupAdmins }
+export {
+  createGroup,
+  getGroupsForUser,
+  getGroupForUser,
+  createGroupInvitation,
+  findValidGroupInvitation,
+  addGroupMember,
+  getGroupMember,
+  getGroupMembers,
+  searchPublicGroups,
+  getGroupVisibility,
+  createJoinRequest,
+  getPendingJoinRequests,
+  decideJoinRequest,
+  removeGroupMember,
+  countGroupAdmins,
+  getGroupSharedMovies
+}

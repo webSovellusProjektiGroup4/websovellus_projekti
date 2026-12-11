@@ -13,13 +13,27 @@ import {
   getPendingJoinRequests,
   decideJoinRequest,
   removeGroupMember,
-  countGroupAdmins
+  countGroupAdmins,
+  getGroupSharedMovies
 } from '../models/Group.js'
 
 import crypto from 'node:crypto'
+import { fetchMovieDetails } from '../services/movieService.js'
+
+// Haetaan jaetun elokuvan nimi ja juliste. Jos TMDB ei vastaa, näytetään pelkkä tunniste.
+const withMovieDetails = async (post) => {
+  try {
+    const details = await fetchMovieDetails(post.tmdb_id)
+    return { ...post, movie: details }
+  } catch {
+    return {
+      ...post,
+      movie: { tmdb_id: post.tmdb_id, title: `Elokuva ${post.tmdb_id}`, poster_path: null }
+    }
+  }
+}
 
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex')
-
 
 const getGroupsController = async (req, res, next) => {
   try {
@@ -31,9 +45,6 @@ const getGroupsController = async (req, res, next) => {
     next(error)
   }
 }
-
-
-
 
 const getGroupController = async (req, res, next) => {
   try {
@@ -54,23 +65,48 @@ const getGroupController = async (req, res, next) => {
       })
     }
     const members = await getGroupMembers(groupId)
-    return res.status(200).json({group: { ...group, members }}) //ryhmä löytyi
-  } 
-  catch (error) {
+    return res.status(200).json({ group: { ...group, members } }) //ryhmä löytyi
+  } catch (error) {
     next(error)
   }
 }
 
+const getGroupSharedMoviesController = async (req, res, next) => {
+  try {
+    const groupId = Number(req.params.id)
 
+    if (!Number.isInteger(groupId) || groupId < 1) {
+      return res.status(400).json({
+        error: 'Ryhmän id ei ole kelvollinen'
+      })
+    }
+
+    // Vain ryhmän jäsenet änkevät ryhmän chatissa jaetut elokuvat
+    const member = await getGroupMember(groupId, req.user.id)
+    if (!member) {
+      return res.status(404).json({
+        error: 'Ryhmää ei löytynyt tai sinulla ei ole oikeutta nähdä sitä'
+      })
+    }
+
+    const rows = await getGroupSharedMovies(groupId)
+    const groupSharedMovies = await Promise.all(rows.map(withMovieDetails))
+    console.log(rows)
+
+    return res.status(200).json({ groupSharedMovies })
+  } catch (error) {
+    next(error)
+  }
+}
 
 const createGroupController = async (req, res, next) => {
   try {
     let name
 
     if (typeof req.body.name === 'string') {
-        name = req.body.name.trim()
+      name = req.body.name.trim()
     } else {
-        name = '' 
+      name = ''
     }
     const visibility = req.body.visibility ?? 'private'
 
@@ -87,14 +123,10 @@ const createGroupController = async (req, res, next) => {
     const creatorId = req.user.id
     const group = await createGroup(name, visibility, creatorId)
     return res.status(201).json({ group })
-    } 
-    catch (error) {
+  } catch (error) {
     next(error)
   }
 }
-
-
-
 
 const createGroupInvitationController = async (req, res, next) => {
   try {
@@ -118,22 +150,23 @@ const createGroupInvitationController = async (req, res, next) => {
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
     const token = crypto.randomBytes(32).toString('base64url')
 
-
-    const memberInvitation = await createGroupInvitation(groupId, userId, hashToken(token), expiresAt)
+    const memberInvitation = await createGroupInvitation(
+      groupId,
+      userId,
+      hashToken(token),
+      expiresAt
+    )
     return res.status(201).json({ memberInvitation, token })
-  } 
-  catch (error) {
+  } catch (error) {
     next(error)
   }
 }
 
-
-
-  const createMemberWithGroupInvitationLinkController = async (req, res, next) => {
-      try {
+const createMemberWithGroupInvitationLinkController = async (req, res, next) => {
+  try {
     const userId = req.user.id
     const token = req.body.token
-    if (typeof token !== 'string' || token.length === 0){
+    if (typeof token !== 'string' || token.length === 0) {
       return res.status(400).json({
         error: 'Linkin token ei ole oikeanmuotoinen'
       })
@@ -141,7 +174,7 @@ const createGroupInvitationController = async (req, res, next) => {
     const tokenHash = hashToken(token)
     const invitation = await findValidGroupInvitation(tokenHash)
 
-    if (invitation === null){
+    if (invitation === null) {
       return res.status(404).json({
         error: 'Kutsulinkki ei voimassa'
       })
@@ -152,42 +185,36 @@ const createGroupInvitationController = async (req, res, next) => {
       return res.status(200).json({ status: 'member', groupId })
     }
     const visibility = await getGroupVisibility(groupId)
-    
+
     if (visibility === 'public') {
       await addGroupMember(groupId, userId)
       return res.status(200).json({ status: 'member', groupId })
-    }    
-     await createJoinRequest(groupId, userId, invitation.id)
-    return res.status(202).json({ status: 'pending' })
-      } catch (error) {
-      next(error)
     }
+    await createJoinRequest(groupId, userId, invitation.id)
+    return res.status(202).json({ status: 'pending' })
+  } catch (error) {
+    next(error)
   }
+}
 
-
-
-  const searchPublicGroupsController = async (req, res, next) => {
-      try {
-      const search = typeof req.query.search === 'string' ? req.query.search.trim() : ''
-      console.log(search)
-      const groups = await searchPublicGroups(search, req.user?.id)
+const searchPublicGroupsController = async (req, res, next) => {
+  try {
+    const search = typeof req.query.search === 'string' ? req.query.search.trim() : ''
+    console.log(search)
+    const groups = await searchPublicGroups(search, req.user?.id)
 
     return res.status(201).json({ groups })
-      } catch (error) {
-      next(error)
-    }
+  } catch (error) {
+    next(error)
   }
+}
 
-
-
-  
 const joinPublicGroupController = async (req, res, next) => {
   try {
     const groupId = Number(req.params.id)
     if (!Number.isInteger(groupId) || groupId < 1) {
       return res.status(400).json({ error: 'Ryhmän id ei ole kelvollinen' })
     }
-
 
     // Vain julkiseen ryhmään voi liittyä ilman kutsua
     const visibility = await getGroupVisibility(groupId)
@@ -201,11 +228,9 @@ const joinPublicGroupController = async (req, res, next) => {
   }
 }
 
-
-
 const getAdminGroupId = async (req, res) => {
   const groupId = Number(req.params.id)
-  
+
   if (!Number.isInteger(groupId) || groupId < 0) {
     res.status(400).json({ error: 'Ryhmän id ei ole kelvollinen' })
     return null
@@ -218,27 +243,21 @@ const getAdminGroupId = async (req, res) => {
   return groupId
 }
 
-
-
-
-const getJoinRequestsController = async (req, res, next) =>{
+const getJoinRequestsController = async (req, res, next) => {
   try {
     const groupId = await getAdminGroupId(req, res)
-    if(groupId === null) return
+    if (groupId === null) return
     const requests = await getPendingJoinRequests(groupId)
-    return res.status(200).json({requests})
+    return res.status(200).json({ requests })
   } catch (error) {
     next(error)
   }
 }
 
-
-
-
-const decideJoinRequestController = (status) => async(req, res, next) => {
+const decideJoinRequestController = (status) => async (req, res, next) => {
   try {
     const groupId = await getAdminGroupId(req, res)
-    if(groupId === null ) return
+    if (groupId === null) return
 
     const requestId = Number(req.params.requestId)
     if (!Number.isInteger(requestId) || requestId < 1) {
@@ -246,21 +265,18 @@ const decideJoinRequestController = (status) => async(req, res, next) => {
     }
 
     const request = await decideJoinRequest(requestId, groupId, status, req.user.id)
-    if(request === null){
-      return res.status(404).json({error: 'Liittymispyyntöä ei löytynyt tai se on jo käsitelty'})
+    if (request === null) {
+      return res.status(404).json({ error: 'Liittymispyyntöä ei löytynyt tai se on jo käsitelty' })
     }
 
-    return res.status(200).json({status})
+    return res.status(200).json({ status })
   } catch (error) {
     next(error)
   }
 }
 
-
-
-const approveJoinRequestController = decideJoinRequestController("approved")
-const rejectJoinRequestController = decideJoinRequestController("rejected")
-
+const approveJoinRequestController = decideJoinRequestController('approved')
+const rejectJoinRequestController = decideJoinRequestController('rejected')
 
 const removeGroupMemberController = async (req, res, next) => {
   try {
@@ -289,7 +305,7 @@ const removeGroupMemberController = async (req, res, next) => {
     if (target.role === 'admin' && adminCount <= 1) {
       return res.status(400).json({ error: 'Ryhmässä täytyy olla vähintään yksi ylläpitäjä' })
     }
-  
+
     const removed = await removeGroupMember(groupId, userId)
     if (!removed) {
       return res.status(404).json({ error: 'Käyttäjää ei löytynyt ryhmästä' })
@@ -300,8 +316,6 @@ const removeGroupMemberController = async (req, res, next) => {
     next(error)
   }
 }
-
-    
 
 export {
   createGroupController,
@@ -314,5 +328,6 @@ export {
   approveJoinRequestController,
   rejectJoinRequestController,
   getJoinRequestsController,
-  removeGroupMemberController
+  removeGroupMemberController,
+  getGroupSharedMoviesController
 }

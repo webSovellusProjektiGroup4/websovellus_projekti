@@ -38,13 +38,16 @@ function SharedMovie({ movie }) {
   )
 }
 
-function MessageBox({ message, user }) {
+function MessageBox({ message, user, highlighted = false }) {
   const isOwn = user?.id === message.user_id
   const isMovie = message.type === 'movie'
 
   return (
     <Box
       component="li"
+      // Jaetut elokuvat -listasta vieritetään tähän id:n perusteella
+      id={isMovie ? `chat-movie-${message.id}` : undefined}
+      className={highlighted ? 'message-highlight' : undefined}
       sx={{
         display: 'flex',
         justifyContent: isOwn ? 'flex-end' : 'flex-start',

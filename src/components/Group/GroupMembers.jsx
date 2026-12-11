@@ -1,101 +1,68 @@
-
-import { Button, List, ListItem, Paper, Typography } from '@mui/material'
-import ConfirmDialog from '../Reusables/ConfirmDialog.jsx'
 import { useState } from 'react'
+import {
+  Button,
+  List,
+  ListItem,
+  ListItemText,
+  Stack,
+  Typography
+} from '@mui/material'
+import ConfirmDialog from '../Reusables/ConfirmDialog.jsx'
 
-function GroupMembers({ members, currentUserId, isAdmin, onRemove, onLeave }) {
-    const [confirmOpen, setConfirmOpen] = useState(false)
-    const [selectedMemberId, setSelectedMemberId] = useState(null)
-    const [selectedAction, setSelectedAction] = useState(null) 
+// canRemove: näytetäänkö "Poista"-napit (ryhmän hallinnassa adminille)
+function GroupMembers({ members, currentUserId, canRemove = false, onRemove }) {
+  const [selectedMemberId, setSelectedMemberId] = useState(null)
 
-  const handleRemoveClick = (memberId) => {
-    setSelectedMemberId(memberId)
-    setSelectedAction('remove')
-    setConfirmOpen(true)
-  }
-
-  const handleConfirmClose = () => {
-    setConfirmOpen(false)
-  }
-
-const handleConfirm = () => {
-  if (selectedAction === 'remove' && selectedMemberId !== null) {
-    onRemove(selectedMemberId)
-  }
-
-  if (selectedAction === 'leave') {
-    onLeave()
-  }
-
-  handleConfirmClose()
-  setSelectedMemberId(null)
-  setSelectedAction(null)
-}
-
-  const handleLeaveClick = () => {
-    setSelectedAction('leave')
-    setConfirmOpen(true)
+  const handleConfirm = () => {
+    if (selectedMemberId !== null) {
+      onRemove(selectedMemberId)
+    }
+    setSelectedMemberId(null)
   }
 
   return (
-    <Paper className="members-list">
-      <Typography variant="h6" component="h2">
-        Jäsenet
+    <Stack component="section" className="management-section">
+      <Typography variant="subtitle1" component="h3" className="management-section-title">
+        Jäsenet ({members.length})
       </Typography>
 
-      <List>
-        {members.map((member) => (
-          <ListItem key={member.id ?? member.username}>
+      <List disablePadding>
+        {members.map((member) => {
+          const isCurrentUser = member.id === currentUserId
 
-            <Typography>
-              {member.username} ({member.role},{' '}
-              {new Date(member.joined_at).toLocaleString('fi-FI', {
+          return (
+            <ListItem key={member.id ?? member.username} divider className="management-list-item">
+              <ListItemText
+                primary={isCurrentUser ? `${member.username} (sinä)` : member.username}
+                secondary={`${member.role} · liittyi ${new Date(member.joined_at).toLocaleString('fi-FI', {
+                  dateStyle: 'short',
+                  timeStyle: 'short'
+                })}`}
+              />
 
-                dateStyle: 'short',
-                timeStyle: 'short'
-
-              })}
-              )
-            </Typography>
-
-            {isAdmin && member.id !== currentUserId && (
-              <Button
-                variant="outlined"
-                color="error"
-                onClick={() => handleRemoveClick(member.id)}
-              >
-                Poista jäsen
-              </Button>
-            )}
-
-            {member.id === currentUserId && (
-              <Button
-                variant="outlined"
-                color="error"
-                onClick={() => handleLeaveClick()}
-              >
-                Poistu ryhmästä
-              </Button>
-            )}
-          </ListItem>
-        ))}
+              {canRemove && !isCurrentUser && (
+                <Button
+                  size="small"
+                  variant="outlined"
+                  color="error"
+                  onClick={() => setSelectedMemberId(member.id)}
+                >
+                  Poista
+                </Button>
+              )}
+            </ListItem>
+          )
+        })}
       </List>
+
       <ConfirmDialog
-        open={confirmOpen}
-        title={
-          selectedAction === 'leave'
-            ? 'Poistu ryhmästä'
-            : 'Poista jäsen'
-        }
-        message={
-          selectedAction === 'leave'
-            ? 'Haluatko varmasti poistua ryhmästä?'
-            : 'Haluatko varmasti poistaa tämän jäsenen ryhmästä?'
-        }
-        onClose={handleConfirmClose}
+        open={selectedMemberId !== null}
+        title="Poista jäsen"
+        message="Haluatko varmasti poistaa tämän jäsenen ryhmästä?"
+        onClose={() => setSelectedMemberId(null)}
         onConfirm={handleConfirm}
       />
-    </Paper>
+    </Stack>
   )
 }
 

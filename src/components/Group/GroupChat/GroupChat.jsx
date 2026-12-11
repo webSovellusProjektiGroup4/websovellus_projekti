@@ -7,8 +7,18 @@ import './MessageBox.css'
 import { TextField, Button, Alert, IconButton, Tooltip } from '@mui/material'
 import MovieIcon from '@mui/icons-material/Movie'
 
-function GroupChat({ groupId }) {
+// onMoviesChanged: kutsutaan, kun chattiin tulee uusi elokuvajako (oma tai muiden)
+// scrollRequest: { postId, nonce } – vieritetään chat kyseisen jaon kohdalle
+function GroupChat({ groupId, onMoviesChanged, scrollRequest }) {
   const { user } = useAuth()
+
+  // Uusin chatissa nähty elokuvajako. null = ensimmäistä hakua ei ole vielä tehty.
+  const latestMoviePostIdRef = useRef(null)
+  // Intervalli käyttää ensimmäisen renderöinnin funktiota, joten callback luetaan refistä
+  const onMoviesChangedRef = useRef(onMoviesChanged)
+  onMoviesChangedRef.current = onMoviesChanged
+  const handledScrollRef = useRef(null)
+  const [highlightedPostId, setHighlightedPostId] = useState(null)
 
   const messageListRef = useRef(null)
   const loadingOlderRef = useRef(false)
@@ -32,6 +42,17 @@ function GroupChat({ groupId }) {
         if (newRows.length === 0) return prev
         return [...prev, ...newRows]
       })
+
+      // Kerrotaan sivulle, jos uusimpien joukossa on uusi elokuvajako
+      const latestMoviePostId = Math.max(
+        0,
+        ...response.data.filter((m) => m.type === 'movie').map((m) => m.id)
+      )
+      const previousLatest = latestMoviePostIdRef.current
+      if (previousLatest !== null && latestMoviePostId > previousLatest) {
+        onMoviesChangedRef.current?.()
+      }
+      latestMoviePostIdRef.current = Math.max(previousLatest ?? 0, latestMoviePostId)
     } catch (requestError) {
       setError('Viestien hakeminen epäonnistui.')
     }
@@ -79,6 +100,37 @@ function GroupChat({ groupId }) {
     }
   },  [messages])
 
+  // Vieritetään pyydetyn jaon kohdalle. Jos jako on vanhempi kuin ladatut viestit,
+  // ladataan vanhempia viestejä, kunnes se löytyy tai viestit loppuvat.
+  useEffect(() => {
+    if (!scrollRequest || handledScrollRef.current === scrollRequest.nonce) {
+      return
+    }
+
+    const element = document.getElementById(`chat-movie-${scrollRequest.postId}`)
+    if (element) {
+      handledScrollRef.current = scrollRequest.nonce
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      setHighlightedPostId(scrollRequest.postId)
+      return
+    }
+
+    if (hasMore && messages.length > 0) {
+      fetchOlderMessages()
+    } else if (messages.length > 0) {
+      handledScrollRef.current = scrollRequest.nonce
+    }
+  }, [scrollRequest, messages, hasMore])
+
+  // Korostus poistuu kahden sekunnin päästä
+  useEffect(() => {
+    if (highlightedPostId === null) {
+      return
+    }
+    const timeout = setTimeout(() => setHighlightedPostId(null), 2000)
+    return () => clearTimeout(timeout)
+  }, [highlightedPostId])
+
   async function sendMessage(event) {
     event.preventDefault()
     setError('')
@@ -113,7 +165,12 @@ function GroupChat({ groupId }) {
         <ul className="message-list" ref={messageListRef} onScroll={ () => {messageListRef.current.scrollTop < 50 && hasMore && fetchOlderMessages()}}>
           {messages.map((message) => (
             // Viestit ja elokuvajaot tulevat eri tauluista, joten id voi toistua: avaimeen myös tyyppi
-            <MessageBox key={`${message.type}-${message.id}`} message={message} user={user} />
+            <MessageBox
+              key={`${message.type}-${message.id}`}
+              message={message}
+              user={user}
+              highlighted={message.type === 'movie' && message.id === highlightedPostId}
+            />
           ))}
         </ul>
       )}

@@ -1,13 +1,13 @@
-
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 
 import GroupInfo from '../../components/Group/GroupInfo.jsx'
-import GroupMembers from '../../components/Group/GroupMembers.jsx'
 import GroupManagement from '../../components/Group/GroupManagement.jsx'
 import GroupChat from '../../components/Group/GroupChat/GroupChat.jsx'
 import GroupMovieLists from '../../components/Group/GroupMovieLists.jsx'
+import GroupSharedMovies from '../../components/Group/GroupChatSharedMovies.jsx'
+
 import { useAuth } from '../../providers/AuthProvider.jsx'
 
 import { Alert, Button, Container, Paper, Typography } from '@mui/material'
@@ -21,9 +21,13 @@ function GroupDetailPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [groupManagementOpen, setGroupManagementOpen] = useState(false)
+  const [movies, setMovies] = useState([])
+  const [moviesError, setMoviesError] = useState('')
+  const [chatScrollRequest, setChatScrollRequest] = useState(null)
 
   useEffect(() => {
     fetchGroup(true)
+    fetchSharedMovies()
   }, [id])
 
   async function fetchGroup(showLoading = false) {
@@ -48,7 +52,18 @@ function GroupDetailPage() {
     }
   }
 
-   async function removeMember(memberId) {
+  async function fetchSharedMovies() {
+    try {
+      const response = await axios.get(`/api/groups/${id}/sharedMovies`)
+      console.log(response.data.groupSharedMovies)
+      setMovies(response.data.groupSharedMovies)
+      setMoviesError('')
+    } catch {
+      setMoviesError('Chatissa jaettujen elokuvien hakeminen epäonnistui.')
+    }
+  }
+
+  async function removeMember(memberId) {
     try {
       await axios.delete(`/api/groups/${id}/members/${memberId}`)
       fetchGroup()
@@ -79,7 +94,11 @@ function GroupDetailPage() {
   if (loading) {
     pageContent = <Typography role="status">Ladataan ryhmää...</Typography>
   } else if (error !== '') {
-    pageContent = <Alert severity="error" role="alert">{error}</Alert>
+    pageContent = (
+      <Alert severity="error" role="alert">
+        {error}
+      </Alert>
+    )
   } else if (group === null) {
     pageContent = <Typography>Ryhmän tietoja ei löytynyt.</Typography>
   } else {
@@ -88,58 +107,53 @@ function GroupDetailPage() {
         <GroupInfo
           group={group}
           onManage={() => setGroupManagementOpen(true)}
+          onLeave={leaveGroup}
         />
 
         <Paper className="group-chat">
-          <Typography
-            className="group-chat-title"
-            variant="h5"
-            component="h2"
-          >
+          <Typography className="group-chat-title" variant="h5" component="h2">
             Keskustelu
           </Typography>
 
-          <GroupChat groupId={group.id} />
+          <GroupChat
+            groupId={group.id}
+            onMoviesChanged={fetchSharedMovies}
+            scrollRequest={chatScrollRequest}
+          />
+        </Paper>
+        <Paper className="group-chat-shared-movies">
+          <Typography className="group-chat-shared-movies-title" variant="h5" component="h2">
+            Jaetut elokuvat
+          </Typography>
+          {moviesError && <Alert severity="error">{moviesError}</Alert>}
+
+          <GroupSharedMovies
+            taggedMovies={movies}
+            onSelect={(postId) => setChatScrollRequest({ postId, nonce: Date.now() })}
+          />
         </Paper>
 
-        <GroupMembers
-          members={group.members}
-          currentUserId={user?.id}
-          isAdmin={group.role === 'admin'}
-          onRemove={removeMember}
-          onLeave={leaveGroup}
-/>
-        
-        <GroupMovieLists
-          groupId={group.id}
-          role={group.role}
-        /> 
+        <GroupMovieLists groupId={group.id} role={group.role} />
 
         <GroupManagement
           group={group}
           open={groupManagementOpen}
           onClose={() => setGroupManagementOpen(false)}
           onMemberAdded={fetchGroup}
+          currentUserId={user?.id}
+          onRemove={removeMember}
         />
       </>
     )
   }
 
   return (
-    <Container
-      component="main"
-      className="group-page"
-      maxWidth={false}
-    >
+    <Container component="main" className="group-page" maxWidth={false}>
       <div className="group-page-layout">
         {pageContent}
 
         <div className="group-back-container">
-          <Button
-            type="button"
-            variant="contained"
-            onClick={() => navigate('/groups')}
-          >
+          <Button type="button" variant="contained" onClick={() => navigate('/groups')}>
             Palaa ryhmiin
           </Button>
         </div>

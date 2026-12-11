@@ -1,42 +1,67 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import axios from 'axios'
-import { Button } from '@mui/material'
+import { Alert, Button, Stack, TextField, Typography } from '@mui/material'
 
 // Ryhmän adminille: luo kutsulinkin ja näyttää sen kopioitavaksi
-const GroupInvitation =  ({ groupId, visibility }) => {
+function GroupInvitation({ groupId }) {
   const [inviteLink, setInviteLink] = useState('')
   const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
 
-  const createInvitation = async() => {
-
+  const createInvitation = async () => {
     try {
-      const response = await axios.post('/api/groups/createGroupInvitation', {
-        groupId: groupId
-      })
-
+      const response = await axios.post('/api/groups/createGroupInvitation', { groupId })
       setInviteLink(`${window.location.origin}/join/${response.data.token}`)
-    } catch (requestError) {
+      setError('')
+      setCopied(false)
+    } catch {
       setError('Linkin luonti epäonnistui.')
     }
+  }
 
+  const copyLink = async () => {
+    await navigator.clipboard.writeText(inviteLink)
+    setCopied(true)
   }
 
   return (
+    <Stack component="section" className="management-section">
+      <Typography variant="subtitle1" component="h3" className="management-section-title">
+        Kutsulinkki
+      </Typography>
 
-    <section>
-      <Button type="button" onClick={createInvitation}>Luo kutsulinkki</Button>
+      {error && <Alert severity="error">{error}</Alert>}
 
-      {inviteLink && (
-        <div>
-          <input value={inviteLink} readOnly />
-          <Button type="button" onClick={() => navigator.clipboard.writeText(inviteLink)}>Kopioi linkki</Button>
-          <p>Linkki on voimassa 7 päivää.</p>
-        </div>
+      {inviteLink ? (
+        <>
+          <Stack direction="row" spacing={1}>
+            <TextField
+              value={inviteLink}
+              size="small"
+              fullWidth
+              slotProps={{ htmlInput: { readOnly: true } }}
+              onFocus={(event) => event.target.select()}
+            />
+            <Button size="small" variant="contained" onClick={copyLink}>
+              {copied ? 'Kopioitu' : 'Kopioi'}
+            </Button>
+          </Stack>
+          <Typography variant="body2" color="text.secondary">
+            Linkki on voimassa 7 päivää.
+          </Typography>
+        </>
+      ) : (
+        <Typography variant="body2" color="text.secondary">
+          Luo linkki, jolla voit kutsua jäseniä suoraan ryhmään.
+        </Typography>
       )}
 
-      {error && <p role="alert">{error}</p>}
-    </section>
-
+      <div>
+        <Button size="small" variant="outlined" onClick={createInvitation}>
+          {inviteLink ? 'Luo uusi linkki' : 'Luo kutsulinkki'}
+        </Button>
+      </div>
+    </Stack>
   )
 }
 

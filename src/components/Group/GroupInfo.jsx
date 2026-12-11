@@ -1,8 +1,16 @@
-
+import { useState } from 'react'
 import { Button, Paper, Stack, Typography } from '@mui/material'
 import groupVisibilityText from '../../utils/groupVisibilityText.js'
+import ConfirmDialog from '../Reusables/ConfirmDialog.jsx'
 
-function GroupInfo({ group, onManage }) {
+function GroupInfo({ group, onManage, onLeave }) {
+  const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false)
+
+  const handleLeaveConfirm = () => {
+    setLeaveConfirmOpen(false)
+    onLeave()
+  }
+
   return (
     <Paper className="group-detail">
       <Stack className="group-detail-content">
@@ -18,16 +26,33 @@ function GroupInfo({ group, onManage }) {
           Roolisi ryhmässä: {group.role}
         </Typography>
 
-        {group.role === 'admin' && (
+        <Stack direction="row" className="group-detail-actions">
+          {group.role === 'admin' && (
+            <Button
+              variant="contained"
+              onClick={onManage}
+            >
+              Hallinnoi ryhmää
+            </Button>
+          )}
+
           <Button
-            className="group-manage-button"
-            variant="contained"
-            onClick={onManage}
+            variant="outlined"
+            color="error"
+            onClick={() => setLeaveConfirmOpen(true)}
           >
-            Hallinnoi ryhmää
+            Poistu ryhmästä
           </Button>
-        )}
+        </Stack>
       </Stack>
+
+      <ConfirmDialog
+        open={leaveConfirmOpen}
+        title="Poistu ryhmästä"
+        message="Haluatko varmasti poistua ryhmästä?"
+        onClose={() => setLeaveConfirmOpen(false)}
+        onConfirm={handleLeaveConfirm}
+      />
     </Paper>
   )
 }

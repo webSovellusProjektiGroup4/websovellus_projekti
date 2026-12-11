@@ -8,3 +8,18 @@
   height: 60vh;
   overflow-y: auto;
 }
+
+/* Jaetut elokuvat -listasta valittu jako välähtää hetken */
+.message-highlight > * {
+  animation: message-highlight 2s ease-out;
+}
+
+@keyframes message-highlight {
+  0%,
+  40% {
+    box-shadow: 0 0 0 3px #ffb300;
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
