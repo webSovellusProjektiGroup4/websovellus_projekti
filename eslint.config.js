@@ -5,6 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import stylistic from '@stylistic/eslint-plugin'
 import react from 'eslint-plugin-react'
+import eslintConfigPrettier from 'eslint-config-prettier/flat'
 
 export default defineConfig([
   globalIgnores(['dist']),
@@ -68,5 +69,8 @@ export default defineConfig([
       '@stylistic/jsx-closing-tag-location': 'warn',
       '@stylistic/jsx-equals-spacing': 'warn',
     }
-  }
+  },
+  // Muotoilu hoidetaan Prettierillä: poistetaan sen kanssa ristiriitaiset tyylisäännöt.
+  // Tämän pitää olla viimeisenä.
+  eslintConfigPrettier
 ])

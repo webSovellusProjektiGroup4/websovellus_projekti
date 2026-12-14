@@ -1,103 +1,73 @@
-
-import { Button, List, ListItem, Paper, Typography } from '@mui/material'
-import ConfirmDialog from '../Reusables/ConfirmDialog.jsx'
 import { useState } from 'react'
+import {
+  Button,
+  List,
+  ListItem,
+  ListItemText,
+  Stack,
+  Typography
+} from '@mui/material'
 import { useTranslation } from 'react-i18next'
+import ConfirmDialog from '../Reusables/ConfirmDialog.jsx'
 
-function GroupMembers({ members, currentUserId, isAdmin, onRemove, onLeave }) {
-    const { t, i18n } = useTranslation()
-    const [confirmOpen, setConfirmOpen] = useState(false)
-    const [selectedMemberId, setSelectedMemberId] = useState(null)
-    const [selectedAction, setSelectedAction] = useState(null) 
+// canRemove: näytetäänkö "Poista"-napit (ryhmän hallinnassa adminille)
+function GroupMembers({ members, currentUserId, canRemove = false, onRemove }) {
+  const { t, i18n } = useTranslation()
+  const [selectedMemberId, setSelectedMemberId] = useState(null)
 
-  const handleRemoveClick = (memberId) => {
-    setSelectedMemberId(memberId)
-    setSelectedAction('remove')
-    setConfirmOpen(true)
-  }
-
-  const handleConfirmClose = () => {
-    setConfirmOpen(false)
-  }
-
-const handleConfirm = () => {
-  if (selectedAction === 'remove' && selectedMemberId !== null) {
-    onRemove(selectedMemberId)
-  }
-
-  if (selectedAction === 'leave') {
-    onLeave()
-  }
-
-  handleConfirmClose()
-  setSelectedMemberId(null)
-  setSelectedAction(null)
-}
-
-  const handleLeaveClick = () => {
-    setSelectedAction('leave')
-    setConfirmOpen(true)
+  const handleConfirm = () => {
+    if (selectedMemberId !== null) {
+      onRemove(selectedMemberId)
+    }
+    setSelectedMemberId(null)
   }
 
   return (
-    <Paper className="members-list">
-      <Typography variant="h6" component="h2">
-        {t('members.title')}
+    <Stack component="section" className="management-section">
+      <Typography variant="subtitle1" component="h3" className="management-section-title">
+        {t('members.title', { count: members.length })}
       </Typography>
 
-      <List>
-        {members.map((member) => (
-          <ListItem key={member.id ?? member.username}>
+      <List disablePadding>
+        {members.map((member) => {
+          const isCurrentUser = member.id === currentUserId
 
-            <Typography>
-              {member.username} ({member.role},{' '}
-              {new Date(member.joined_at).toLocaleString(i18n.resolvedLanguage, {
+          return (
+            <ListItem key={member.id ?? member.username} divider className="management-list-item">
+              <ListItemText
+                primary={isCurrentUser ? t('members.you', { name: member.username }) : member.username}
+                secondary={t('members.joined', {
+                  role: member.role,
+                  date: new Date(member.joined_at).toLocaleString(i18n.resolvedLanguage, {
+                    dateStyle: 'short',
+                    timeStyle: 'short'
+                  })
+                })}
+              />
 
-                dateStyle: 'short',
-                timeStyle: 'short'
-
-              })}
-              )
-            </Typography>
-
-            {isAdmin && member.id !== currentUserId && (
-              <Button
-                variant="outlined"
-                color="error"
-                onClick={() => handleRemoveClick(member.id)}
-              >
-                {t('members.remove')}
-              </Button>
-            )}
-
-            {member.id === currentUserId && (
-              <Button
-                variant="outlined"
-                color="error"
-                onClick={() => handleLeaveClick()}
-              >
-                {t('members.leave')}
-              </Button>
-            )}
-          </ListItem>
-        ))}
+              {canRemove && !isCurrentUser && (
+                <Button
+                  size="small"
+                  variant="outlined"
+                  color="error"
+                  onClick={() => setSelectedMemberId(member.id)}
+                >
+                  {t('members.removeShort')}
+                </Button>
+              )}
+            </ListItem>
+          )
+        })}
       </List>
+
       <ConfirmDialog
-        open={confirmOpen}
-        title={
-          selectedAction === 'leave'
-            ? t('members.leave')
-            : t('members.remove')
-        }
-        message={
-          selectedAction === 'leave'
-            ? t('members.confirmLeave')
-            : t('members.confirmRemove')
-        }
-        onClose={handleConfirmClose}
+        open={selectedMemberId !== null}
+        title={t('members.remove')}
+        message={t('members.confirmRemove')}
+        onClose={() => setSelectedMemberId(null)}
         onConfirm={handleConfirm}
       />
-    </Paper>
+    </Stack>
   )
 }
 

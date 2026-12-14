@@ -189,20 +189,30 @@
     "visibility": "Näkyvyys: {{value}}",
     "role": "Roolisi ryhmässä: {{role}}",
     "manage": "Hallinnoi ryhmää",
-    "manageTitle": "Ryhmän hallinta"
+    "manageTitle": "Ryhmän hallinta",
+    "sharedMovies": "Jaetut elokuvat",
+    "sharedMoviesFailed": "Chatissa jaettujen elokuvien hakeminen epäonnistui.",
+    "noSharedMovies": "Chatissa ei ole vielä jaettu elokuvia."
   },
   "members": {
-    "title": "Jäsenet",
+    "title": "Jäsenet ({{count}})",
     "remove": "Poista jäsen",
     "leave": "Poistu ryhmästä",
     "confirmLeave": "Haluatko varmasti poistua ryhmästä?",
-    "confirmRemove": "Haluatko varmasti poistaa tämän jäsenen ryhmästä?"
+    "confirmRemove": "Haluatko varmasti poistaa tämän jäsenen ryhmästä?",
+    "you": "{{name}} (sinä)",
+    "joined": "{{role}} · liittyi {{date}}",
+    "removeShort": "Poista"
   },
   "invite": {
     "create": "Luo kutsulinkki",
-    "copy": "Kopioi linkki",
+    "copy": "Kopioi",
     "valid": "Linkki on voimassa 7 päivää.",
-    "failed": "Linkin luonti epäonnistui."
+    "failed": "Linkin luonti epäonnistui.",
+    "title": "Kutsulinkki",
+    "copied": "Kopioitu",
+    "hint": "Luo linkki, jolla voit kutsua jäseniä suoraan ryhmään.",
+    "createNew": "Luo uusi linkki"
   },
   "joinRequests": {
     "title": "Liittymispyynnöt ({{count}})",
@@ -210,7 +220,8 @@
     "fetchFailed": "Virhe pyyntöjä hakiessa",
     "decideFailed": "Virhe hyväksyessä tai hylätessä pyyntöä",
     "approve": "Hyväksy",
-    "reject": "Hylkää"
+    "reject": "Hylkää",
+    "requested": "Pyydetty {{date}}"
   },
   "joinGroup": {
     "requestSent": "Liittymispyyntö on lähetetty",

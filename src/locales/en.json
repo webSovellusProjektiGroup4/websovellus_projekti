@@ -189,20 +189,30 @@
     "visibility": "Visibility: {{value}}",
     "role": "Your role in the group: {{role}}",
     "manage": "Manage group",
-    "manageTitle": "Group management"
+    "manageTitle": "Group management",
+    "sharedMovies": "Shared movies",
+    "sharedMoviesFailed": "Failed to load the movies shared in the chat.",
+    "noSharedMovies": "No movies have been shared in the chat yet."
   },
   "members": {
-    "title": "Members",
+    "title": "Members ({{count}})",
     "remove": "Remove member",
     "leave": "Leave group",
     "confirmLeave": "Are you sure you want to leave the group?",
-    "confirmRemove": "Are you sure you want to remove this member from the group?"
+    "confirmRemove": "Are you sure you want to remove this member from the group?",
+    "you": "{{name}} (you)",
+    "joined": "{{role}} · joined {{date}}",
+    "removeShort": "Remove"
   },
   "invite": {
     "create": "Create invite link",
-    "copy": "Copy link",
+    "copy": "Copy",
     "valid": "The link is valid for 7 days.",
-    "failed": "Failed to create the link."
+    "failed": "Failed to create the link.",
+    "title": "Invite link",
+    "copied": "Copied",
+    "hint": "Create a link you can use to invite members directly to the group.",
+    "createNew": "Create a new link"
   },
   "joinRequests": {
     "title": "Join requests ({{count}})",
@@ -210,7 +220,8 @@
     "fetchFailed": "Failed to load requests",
     "decideFailed": "Failed to approve or reject the request",
     "approve": "Approve",
-    "reject": "Reject"
+    "reject": "Reject",
+    "requested": "Requested {{date}}"
   },
   "joinGroup": {
     "requestSent": "Your join request has been sent",

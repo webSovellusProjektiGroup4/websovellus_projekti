@@ -2,7 +2,25 @@ import argon2 from 'argon2'
 import jwt from 'jsonwebtoken'
 import { findUserByUsername, createUser } from '../models/User.js'
 
+const MIN_PASSWORD_LENGTH = 8
+
+const badRequest = (message) => {
+    const error = new Error(message)
+    error.status = 400
+    return error
+}
+
 const register = async (username, password) =>{
+    // Tarkistetaan syöte palvelimella, koska APIa voi kutsua myös ohi frontendin
+    if (typeof username !== 'string' || typeof password !== 'string')
+        throw badRequest('Käyttäjätunnus ja salasana vaaditaan')
+
+    username = username.trim()
+    if (username === '')
+        throw badRequest('Käyttäjätunnus ei voi olla tyhjä')
+    if (password.length < MIN_PASSWORD_LENGTH)
+        throw badRequest(`Salasanan pitää olla vähintään ${MIN_PASSWORD_LENGTH} merkkiä`)
+
     const existing = await findUserByUsername(username)
     if (existing){
         const error = new Error("Käyttäjätunnus on jo käytössä")
@@ -15,6 +33,10 @@ const register = async (username, password) =>{
 }
 
 const login = async (username, password) => {
+    // Siistitään tunnus samoin kuin rekisteröinnissä, jotta välilyönnit eivät estä kirjautumista
+    if (typeof username === 'string')
+        username = username.trim()
+
     const user = await findUserByUsername(username)
     if (!user){
         const error = new Error("Väärä käyttäjätunnus tai salasana")

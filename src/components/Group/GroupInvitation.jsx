@@ -1,44 +1,69 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import axios from 'axios'
-import { Button } from '@mui/material'
+import { Alert, Button, Stack, TextField, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
 // Ryhmän adminille: luo kutsulinkin ja näyttää sen kopioitavaksi
-const GroupInvitation =  ({ groupId, visibility }) => {
+function GroupInvitation({ groupId }) {
   const { t } = useTranslation()
   const [inviteLink, setInviteLink] = useState('')
   const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
 
-  const createInvitation = async() => {
-
+  const createInvitation = async () => {
     try {
-      const response = await axios.post('/api/groups/createGroupInvitation', {
-        groupId: groupId
-      })
-
+      const response = await axios.post('/api/groups/createGroupInvitation', { groupId })
       setInviteLink(`${window.location.origin}/join/${response.data.token}`)
-    } catch (requestError) {
+      setError('')
+      setCopied(false)
+    } catch {
       setError(t('invite.failed'))
     }
+  }
 
+  const copyLink = async () => {
+    await navigator.clipboard.writeText(inviteLink)
+    setCopied(true)
   }
 
   return (
+    <Stack component="section" className="management-section">
+      <Typography variant="subtitle1" component="h3" className="management-section-title">
+        {t('invite.title')}
+      </Typography>
 
-    <section>
-      <Button type="button" onClick={createInvitation}>{t('invite.create')}</Button>
+      {error && <Alert severity="error">{error}</Alert>}
 
-      {inviteLink && (
-        <div>
-          <input value={inviteLink} readOnly />
-          <Button type="button" onClick={() => navigator.clipboard.writeText(inviteLink)}>{t('invite.copy')}</Button>
-          <p>{t('invite.valid')}</p>
-        </div>
+      {inviteLink ? (
+        <>
+          <Stack direction="row" spacing={1}>
+            <TextField
+              value={inviteLink}
+              size="small"
+              fullWidth
+              slotProps={{ htmlInput: { readOnly: true } }}
+              onFocus={(event) => event.target.select()}
+            />
+            <Button size="small" variant="contained" onClick={copyLink}>
+              {copied ? t('invite.copied') : t('invite.copy')}
+            </Button>
+          </Stack>
+          <Typography variant="body2" color="text.secondary">
+            {t('invite.valid')}
+          </Typography>
+        </>
+      ) : (
+        <Typography variant="body2" color="text.secondary">
+          {t('invite.hint')}
+        </Typography>
       )}
 
-      {error && <p role="alert">{error}</p>}
-    </section>
-
+      <div>
+        <Button size="small" variant="outlined" onClick={createInvitation}>
+          {inviteLink ? t('invite.createNew') : t('invite.create')}
+        </Button>
+      </div>
+    </Stack>
   )
 }
 
