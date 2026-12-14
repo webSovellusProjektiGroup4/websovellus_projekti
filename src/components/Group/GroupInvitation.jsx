@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import axios from 'axios'
 import { Alert, Button, Stack, TextField, Typography } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 
 // Ryhmän adminille: luo kutsulinkin ja näyttää sen kopioitavaksi
 function GroupInvitation({ groupId }) {
+  const { t } = useTranslation()
   const [inviteLink, setInviteLink] = useState('')
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
@@ -15,7 +17,7 @@ function GroupInvitation({ groupId }) {
       setError('')
       setCopied(false)
     } catch {
-      setError('Linkin luonti epäonnistui.')
+      setError(t('invite.failed'))
     }
   }
 
@@ -27,7 +29,7 @@ function GroupInvitation({ groupId }) {
   return (
     <Stack component="section" className="management-section">
       <Typography variant="subtitle1" component="h3" className="management-section-title">
-        Kutsulinkki
+        {t('invite.title')}
       </Typography>
 
       {error && <Alert severity="error">{error}</Alert>}
@@ -43,22 +45,22 @@ function GroupInvitation({ groupId }) {
               onFocus={(event) => event.target.select()}
             />
             <Button size="small" variant="contained" onClick={copyLink}>
-              {copied ? 'Kopioitu' : 'Kopioi'}
+              {copied ? t('invite.copied') : t('invite.copy')}
             </Button>
           </Stack>
           <Typography variant="body2" color="text.secondary">
-            Linkki on voimassa 7 päivää.
+            {t('invite.valid')}
           </Typography>
         </>
       ) : (
         <Typography variant="body2" color="text.secondary">
-          Luo linkki, jolla voit kutsua jäseniä suoraan ryhmään.
+          {t('invite.hint')}
         </Typography>
       )}
 
       <div>
         <Button size="small" variant="outlined" onClick={createInvitation}>
-          {inviteLink ? 'Luo uusi linkki' : 'Luo kutsulinkki'}
+          {inviteLink ? t('invite.createNew') : t('invite.create')}
         </Button>
       </div>
     </Stack>

@@ -1,8 +1,13 @@
 const API_TOKEN = process.env.TMDB_API_TOKEN
 
-const fetchPopularMovies = async () => {
+// Selvittää pyynnön Accept-Language-otsakkeesta, millä kielellä TMDB:n tiedot haetaan.
+// Frontend lähettää otsakkeena käyttäjän valitseman kielen (fi tai en).
+const getTmdbLanguage = (req) =>
+  req.get('Accept-Language')?.toLowerCase().startsWith('en') ? 'en-US' : 'fi-FI'
+
+const fetchPopularMovies = async (lang = 'fi-FI') => {
    const response = await fetch(
-     `https://api.themoviedb.org/3/movie/popular?language=fi-FI`,
+     `https://api.themoviedb.org/3/movie/popular?language=${lang}`,
      { headers: { Authorization: `Bearer ${API_TOKEN}` } }
    );
     if(!response.ok){
@@ -16,11 +21,11 @@ const fetchPopularMovies = async () => {
 
 }
 
-const fetchMoviesByGenre = async (genreId) => {
+const fetchMoviesByGenre = async (genreId, lang = 'fi-FI') => {
   const params = new URLSearchParams({
     with_genres: genreId,
     sort_by: 'popularity.desc',
-    language: 'fi-FI',
+    language: lang,
     'vote_count.gte': 20
   })
 
@@ -39,9 +44,9 @@ const fetchMoviesByGenre = async (genreId) => {
   return movies
 }
 
-const searchMovies = async (query) => {
+const searchMovies = async (query, lang = 'fi-FI') => {
   const response = await fetch(
-    `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(query)}&language=fi-FI`,
+    `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(query)}&language=${lang}`,
     {
       headers: {
         Authorization: `Bearer ${API_TOKEN}`
@@ -60,9 +65,9 @@ const searchMovies = async (query) => {
 }
 
 // Näyttelijähaku TMDB:stä
-const searchPeople = async (query) => {
+const searchPeople = async (query, lang = 'fi-FI') => {
   const response = await fetch(
-    `https://api.themoviedb.org/3/search/person?query=${encodeURIComponent(query)}&language=fi-FI`,
+    `https://api.themoviedb.org/3/search/person?query=${encodeURIComponent(query)}&language=${lang}`,
     { headers: { Authorization: `Bearer ${API_TOKEN}` } }
   )
 
@@ -76,9 +81,9 @@ const searchPeople = async (query) => {
 }
 
 // Näyttelijän tiedot ja elokuvat, joissa hän on näytellyt
-const fetchPersonMovies = async (personId) => {
+const fetchPersonMovies = async (personId, lang = 'fi-FI') => {
   const response = await fetch(
-    `https://api.themoviedb.org/3/person/${personId}?language=fi-FI&append_to_response=movie_credits`,
+    `https://api.themoviedb.org/3/person/${personId}?language=${lang}&append_to_response=movie_credits`,
     { headers: { Authorization: `Bearer ${API_TOKEN}` } }
   )
 
@@ -114,14 +119,16 @@ const fetchPersonMovies = async (personId) => {
 const movieDetailsCache = new Map()
 const MAX_CACHED_MOVIES = 1000
 
-const fetchMovieDetails = async (tmdbId) => {
-  const cached = movieDetailsCache.get(Number(tmdbId))
+// Välimuistin avaimessa on mukana kieli, jotta suomen- ja englanninkieliset nimet eivät sekoitu.
+const fetchMovieDetails = async (tmdbId, lang = 'fi-FI') => {
+  const cacheKey = `${Number(tmdbId)}-${lang}`
+  const cached = movieDetailsCache.get(cacheKey)
   if (cached) {
     return cached
   }
 
   const response = await fetch(
-    `https://api.themoviedb.org/3/movie/${tmdbId}?language=fi-FI`,
+    `https://api.themoviedb.org/3/movie/${tmdbId}?language=${lang}`,
     {
       headers: {
         Authorization: `Bearer ${API_TOKEN}`
@@ -152,11 +159,11 @@ const fetchMovieDetails = async (tmdbId) => {
     movieDetailsCache.clear()
   }
 
-  movieDetailsCache.set(movie.id, details)
+  movieDetailsCache.set(cacheKey, details)
 
   return details
 
 }
 
 
-export { fetchPopularMovies, searchMovies, fetchMovieDetails, fetchMoviesByGenre, searchPeople, fetchPersonMovies }
+export { fetchPopularMovies, searchMovies, fetchMovieDetails, fetchMoviesByGenre, searchPeople, fetchPersonMovies, getTmdbLanguage }

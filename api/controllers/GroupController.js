@@ -18,12 +18,12 @@ import {
 } from '../models/Group.js'
 
 import crypto from 'node:crypto'
-import { fetchMovieDetails } from '../services/movieService.js'
+import { fetchMovieDetails, getTmdbLanguage } from '../services/movieService.js'
 
 // Haetaan jaetun elokuvan nimi ja juliste. Jos TMDB ei vastaa, näytetään pelkkä tunniste.
-const withMovieDetails = async (post) => {
+const withMovieDetails = async (post, lang) => {
   try {
-    const details = await fetchMovieDetails(post.tmdb_id)
+    const details = await fetchMovieDetails(post.tmdb_id, lang)
     return { ...post, movie: details }
   } catch {
     return {
@@ -90,7 +90,7 @@ const getGroupSharedMoviesController = async (req, res, next) => {
     }
 
     const rows = await getGroupSharedMovies(groupId)
-    const groupSharedMovies = await Promise.all(rows.map(withMovieDetails))
+    const groupSharedMovies = await Promise.all(rows.map((row) => withMovieDetails(row, getTmdbLanguage(req))))
     console.log(rows)
 
     return res.status(200).json({ groupSharedMovies })

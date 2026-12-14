@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import axios from 'axios'
 import { Alert, Button, Paper, Stack, TextField, Typography } from '@mui/material'
+import { useTranslation } from 'react-i18next'
+import apiErrorMessage from '../../../utils/apiErrorMessage.js'
 
 const PAGE_SIZE = 4
 
 // Omistaa hakusanansa ja näkyvien hakutulosten määrän; ei tunne listan ID:tä.
 function GroupMovieSearch({ onAddMovie }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
@@ -54,7 +57,7 @@ function GroupMovieSearch({ onAddMovie }) {
         setSearched(true)
       }
     } catch {
-      if (version === searchVersion.current) setError('Elokuvien hakeminen epäonnistui.')
+      if (version === searchVersion.current) setError(t('groupSearch.fetchFailed'))
     } finally {
       if (version === searchVersion.current) setSearching(false)
     }
@@ -68,8 +71,7 @@ function GroupMovieSearch({ onAddMovie }) {
       await onAddMovie(movie)
       resetSearch()
     } catch (requestError) {
-      const serverError = requestError.response?.data?.error
-      setError(typeof serverError === 'string' ? serverError : 'Elokuvan lisääminen epäonnistui.')
+      setError(apiErrorMessage(requestError, t('groupSearch.addFailed')))
     } finally {
       setAddingId(null)
     }
@@ -78,25 +80,25 @@ function GroupMovieSearch({ onAddMovie }) {
   return (
     <Stack spacing={2}>
       <Button variant="outlined" onClick={toggleSearch}>
-        {open ? 'Sulje elokuvahaku' : 'Hae ja lisää elokuvia'}
+        {open ? t('groupSearch.close') : t('groupSearch.open')}
       </Button>
       {open && (
         <Stack spacing={2}>
           <Stack component="form" onSubmit={searchMovies} direction={{ xs: 'column', sm: 'row' }} spacing={1}>
             <TextField
-              label="Hae elokuvaa nimellä"
-              placeholder="Esim. Batman"
+              label={t('groupSearch.label')}
+              placeholder={t('groupSearch.placeholder')}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               size="small"
               fullWidth
             />
             <Button type="submit" variant="contained" disabled={!query.trim() || searching} sx={{ flexShrink: 0 }}>
-              {searching ? 'Haetaan...' : 'Hae elokuvia'}
+              {searching ? t('common.searching') : t('groupSearch.search')}
             </Button>
           </Stack>
           {error && <Alert severity="error">{error}</Alert>}
-          {searched && results.length === 0 && <Typography>Elokuvia ei löytynyt.</Typography>}
+          {searched && results.length === 0 && <Typography>{t('groupSearch.noMovies')}</Typography>}
 
           {results.slice(0, visibleCount).map((movie) => (
             <Paper key={movie.id} variant="outlined" sx={{ p: 2 }}>
@@ -119,7 +121,7 @@ function GroupMovieSearch({ onAddMovie }) {
                     disabled={addingId !== null}
                     onClick={() => addMovie(movie)}
                   >
-                    {addingId === movie.id ? 'Lisätään...' : 'Lisää listalle'}
+                    {addingId === movie.id ? t('groupSearch.adding') : t('groupSearch.add')}
                   </Button>
                 </Stack>
               </Stack>
@@ -128,7 +130,7 @@ function GroupMovieSearch({ onAddMovie }) {
 
           {results.length > visibleCount && (
             <Button variant="outlined" onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}>
-              Katsele lisää elokuvia
+              {t('groupSearch.more')}
             </Button>
           )}
         </Stack>

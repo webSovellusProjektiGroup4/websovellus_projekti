@@ -3,9 +3,11 @@ import axios from 'axios'
 import './MovieRating.css'
 import { useAuth } from '../../providers/AuthProvider.jsx'
 import StarRating from '../Reusables/StarRating.jsx'
+import { useTranslation } from 'react-i18next'
 
 function MovieRating({ movieId }) {
   const { user, logout } = useAuth()
+  const { t } = useTranslation()
   const [average, setAverage] = useState(null)
   const [count, setCount] = useState(0)
   const [myRating, setMyRating] = useState(null)
@@ -34,8 +36,8 @@ function MovieRating({ movieId }) {
         </div>
       )}
       <p>{count > 0 ? <>
-        Keskiarvo: <StarRating value={Number(average)} readOnly size="small" />
-                      </> : 'Ei arvosteluja'}
+        {t('movie.average')} <StarRating value={Number(average)} readOnly size="small" />
+                      </> : t('movie.noReviews')}
       </p>
     </div>
   )

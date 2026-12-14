@@ -11,12 +11,14 @@ import GroupSharedMovies from '../../components/Group/GroupChatSharedMovies.jsx'
 import { useAuth } from '../../providers/AuthProvider.jsx'
 
 import { Alert, Button, Container, Paper, Typography } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 import './GroupDetailPage.css'
 
 function GroupDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { t, i18n } = useTranslation()
   const [group, setGroup] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -27,8 +29,12 @@ function GroupDetailPage() {
 
   useEffect(() => {
     fetchGroup(true)
-    fetchSharedMovies()
   }, [id])
+
+  // Jaetut elokuvat haetaan uudelleen myös kielen vaihtuessa, jotta nimet tulevat oikealla kielellä
+  useEffect(() => {
+    fetchSharedMovies()
+  }, [id, i18n.resolvedLanguage])
 
   async function fetchGroup(showLoading = false) {
     if (showLoading) {
@@ -43,9 +49,9 @@ function GroupDetailPage() {
       setError('')
     } catch (requestError) {
       if (requestError.response?.status === 404) {
-        setError('Ryhmää ei löytynyt tai sinulla ei ole oikeutta nähdä sitä.')
+        setError(t('groupDetail.notFound'))
       } else {
-        setError('Ryhmän hakeminen epäonnistui.')
+        setError(t('groupDetail.fetchFailed'))
       }
     } finally {
       setLoading(false)
@@ -59,7 +65,7 @@ function GroupDetailPage() {
       setMovies(response.data.groupSharedMovies)
       setMoviesError('')
     } catch {
-      setMoviesError('Chatissa jaettujen elokuvien hakeminen epäonnistui.')
+      setMoviesError(t('groupDetail.sharedMoviesFailed'))
     }
   }
 
@@ -69,9 +75,9 @@ function GroupDetailPage() {
       fetchGroup()
     } catch (requestError) {
       if (requestError.response?.status === 400) {
-        setError('Ryhmässä täytyy olla vähintään yksi ylläpitäjä.')
+        setError(t('groupDetail.needAdmin'))
       } else {
-        setError('Jäsenen poistaminen epäonnistui.')
+        setError(t('groupDetail.removeMemberFailed'))
       }
     }
   }
@@ -82,9 +88,9 @@ function GroupDetailPage() {
       navigate('/groups')
     } catch (requestError) {
       if (requestError.response?.status === 400) {
-        setError('Ryhmässä täytyy olla vähintään yksi ylläpitäjä.')
+        setError(t('groupDetail.needAdmin'))
       } else {
-        setError('Ryhmästä poistuminen epäonnistui.')
+        setError(t('groupDetail.leaveFailed'))
       }
     }
   }
@@ -92,7 +98,7 @@ function GroupDetailPage() {
   let pageContent
 
   if (loading) {
-    pageContent = <Typography role="status">Ladataan ryhmää...</Typography>
+    pageContent = <Typography role="status">{t('groupDetail.loading')}</Typography>
   } else if (error !== '') {
     pageContent = (
       <Alert severity="error" role="alert">
@@ -100,7 +106,7 @@ function GroupDetailPage() {
       </Alert>
     )
   } else if (group === null) {
-    pageContent = <Typography>Ryhmän tietoja ei löytynyt.</Typography>
+    pageContent = <Typography>{t('groupDetail.noData')}</Typography>
   } else {
     pageContent = (
       <>
@@ -112,7 +118,7 @@ function GroupDetailPage() {
 
         <Paper className="group-chat">
           <Typography className="group-chat-title" variant="h5" component="h2">
-            Keskustelu
+            {t('groupDetail.chat')}
           </Typography>
 
           <GroupChat
@@ -123,7 +129,7 @@ function GroupDetailPage() {
         </Paper>
         <Paper className="group-chat-shared-movies">
           <Typography className="group-chat-shared-movies-title" variant="h5" component="h2">
-            Jaetut elokuvat
+            {t('groupDetail.sharedMovies')}
           </Typography>
           {moviesError && <Alert severity="error">{moviesError}</Alert>}
 
@@ -154,7 +160,7 @@ function GroupDetailPage() {
 
         <div className="group-back-container">
           <Button type="button" variant="contained" onClick={() => navigate('/groups')}>
-            Palaa ryhmiin
+            {t('groupDetail.backToGroups')}
           </Button>
         </div>
       </div>

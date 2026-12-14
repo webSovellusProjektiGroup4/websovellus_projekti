@@ -7,10 +7,12 @@ import {
   Stack,
   Typography
 } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 import ConfirmDialog from '../Reusables/ConfirmDialog.jsx'
 
 // canRemove: näytetäänkö "Poista"-napit (ryhmän hallinnassa adminille)
 function GroupMembers({ members, currentUserId, canRemove = false, onRemove }) {
+  const { t, i18n } = useTranslation()
   const [selectedMemberId, setSelectedMemberId] = useState(null)
 
   const handleConfirm = () => {
@@ -23,7 +25,7 @@ function GroupMembers({ members, currentUserId, canRemove = false, onRemove }) {
   return (
     <Stack component="section" className="management-section">
       <Typography variant="subtitle1" component="h3" className="management-section-title">
-        Jäsenet ({members.length})
+        {t('members.title', { count: members.length })}
       </Typography>
 
       <List disablePadding>
@@ -33,11 +35,14 @@ function GroupMembers({ members, currentUserId, canRemove = false, onRemove }) {
           return (
             <ListItem key={member.id ?? member.username} divider className="management-list-item">
               <ListItemText
-                primary={isCurrentUser ? `${member.username} (sinä)` : member.username}
-                secondary={`${member.role} · liittyi ${new Date(member.joined_at).toLocaleString('fi-FI', {
-                  dateStyle: 'short',
-                  timeStyle: 'short'
-                })}`}
+                primary={isCurrentUser ? t('members.you', { name: member.username }) : member.username}
+                secondary={t('members.joined', {
+                  role: member.role,
+                  date: new Date(member.joined_at).toLocaleString(i18n.resolvedLanguage, {
+                    dateStyle: 'short',
+                    timeStyle: 'short'
+                  })
+                })}
               />
 
               {canRemove && !isCurrentUser && (
@@ -47,7 +52,7 @@ function GroupMembers({ members, currentUserId, canRemove = false, onRemove }) {
                   color="error"
                   onClick={() => setSelectedMemberId(member.id)}
                 >
-                  Poista
+                  {t('members.removeShort')}
                 </Button>
               )}
             </ListItem>
@@ -57,8 +62,8 @@ function GroupMembers({ members, currentUserId, canRemove = false, onRemove }) {
 
       <ConfirmDialog
         open={selectedMemberId !== null}
-        title="Poista jäsen"
-        message="Haluatko varmasti poistaa tämän jäsenen ryhmästä?"
+        title={t('members.remove')}
+        message={t('members.confirmRemove')}
         onClose={() => setSelectedMemberId(null)}
         onConfirm={handleConfirm}
       />

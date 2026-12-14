@@ -1,13 +1,16 @@
 import { Box, List, ListItem, ListItemButton, ListItemText, Typography } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 
 const POSTER_BASE_URL = 'https://image.tmdb.org/t/p/w92'
 
 // Ryhmän chatissa jaetut elokuvat riveinä. Rivin painaminen vierittää chatin jaon kohdalle.
 function GroupSharedMovies({ taggedMovies, onSelect }) {
+  const { t, i18n } = useTranslation()
+
   if (taggedMovies.length === 0) {
     return (
       <Typography variant="body2" color="text.secondary">
-        Chatissa ei ole vielä jaettu elokuvia.
+        {t('groupDetail.noSharedMovies')}
       </Typography>
     )
   }
@@ -35,7 +38,7 @@ function GroupSharedMovies({ taggedMovies, onSelect }) {
                 secondary={
                   <>
                     {share.username} ·{' '}
-                    {new Date(share.created_at).toLocaleString('fi-FI', {
+                    {new Date(share.created_at).toLocaleString(i18n.resolvedLanguage, {
                       dateStyle: 'short',
                       timeStyle: 'short'
                     })}

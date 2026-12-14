@@ -1,13 +1,13 @@
 import { isGroupMember, getTimeline, addMessage, addMoviePost } from '../models/groupmessage.js'
-import { fetchMovieDetails } from '../services/movieService.js'
+import { fetchMovieDetails, getTmdbLanguage } from '../services/movieService.js'
 
 const DEFAULT_LIMIT = 50
 const MAX_LIMIT = 100
 
 // Haetaan jaetun elokuvan nimi ja juliste. Jos TMDB ei vastaa, näytetään pelkkä tunniste.
-const withMovieDetails = async (post) => {
+const withMovieDetails = async (post, lang) => {
   try {
-    const details = await fetchMovieDetails(post.tmdb_id)
+    const details = await fetchMovieDetails(post.tmdb_id, lang)
     return { ...post, movie: details }
   } catch (error) {
     console.error(`Elokuvan ${post.tmdb_id} tietojen haku epäonnistui:`, error.message)
@@ -32,7 +32,7 @@ const listMessages = async (req, res) => {
         const { tmdb_id: _tmdbId, comment: _comment, ...message } = row
         return message
       }
-      const { tmdb_id: _tmdbId, content: _content, ...post } = await withMovieDetails(row)
+      const { tmdb_id: _tmdbId, content: _content, ...post } = await withMovieDetails(row, getTmdbLanguage(req))
       return post
     }))
 
@@ -75,7 +75,7 @@ const shareMovie = async (req, res) => {
     // Varmistetaan, että elokuva on olemassa ennen tallennusta
     let movie
     try {
-      movie = await fetchMovieDetails(tmdbId)
+      movie = await fetchMovieDetails(tmdbId, getTmdbLanguage(req))
     } catch (error) {
       if (error.status === 404)
         return res.status(400).json({ error: 'Elokuvaa ei löytynyt' })

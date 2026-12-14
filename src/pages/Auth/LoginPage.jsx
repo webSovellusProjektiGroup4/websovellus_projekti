@@ -4,10 +4,13 @@ import './LoginAndRegisterPage.css'
 import { useAuth } from '../../providers/AuthProvider.jsx'
 import { useNavigate,useLocation, Link as RouterLink } from 'react-router-dom'
 import {Alert, Button, Container, Link, Paper, Stack, TextField, Typography } from '@mui/material'
+import { useTranslation } from 'react-i18next'
+import apiErrorMessage from '../../utils/apiErrorMessage.js'
 
 
 
 function LoginPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { login } = useAuth()
   const location = useLocation()
@@ -21,7 +24,7 @@ function LoginPage() {
       await login(e.target.username.value, e.target.password.value)
       navigate(from, { replace: true })
     } catch (err) {
-      setError(err.response?.data?.error || 'Kirjautuminen epäonnistui')
+      setError(apiErrorMessage(err, t('auth.loginFailed')))
     }
   }
 
@@ -30,14 +33,14 @@ function LoginPage() {
       <Paper sx={{ p: 4 }}>
 
         <Typography variant="h4" component="h1" gutterBottom>
-          Kirjaudu
+          {t('auth.loginTitle')}
         </Typography>
         <Stack component="form" onSubmit={submit} spacing={2}>
 
-          <TextField name="username" label="Käyttäjänimi" required autoComplete="username" />
-          <TextField name="password" label="Salasana" type="password" required autoComplete="password" />
+          <TextField name="username" label={t('auth.username')} required autoComplete="username" />
+          <TextField name="password" label={t('auth.password')} type="password" required autoComplete="password" />
           <Button type="submit" variant = "contained" >
-            Kirjaudu
+            {t('auth.loginButton')}
           </Button>
 
           {/* Näytetään virheilmoitus, jos kirjautuminen epäonnistuu */}
@@ -47,10 +50,10 @@ function LoginPage() {
             </Alert>
           )}
           <Button type="button" onClick={() => navigate('/', { replace: true })}>
-            Takaisin etusivulle
+            {t('home.backToHome')}
           </Button>
 
-          <Link component={RouterLink} to="/register" state={{ from }} sx={{ textAlign: 'center' }}>Eikö sinulla ole tiliä? Rekisteröidy</Link>
+          <Link component={RouterLink} to="/register" state={{ from }} sx={{ textAlign: 'center' }}>{t('auth.noAccount')}</Link>
         </Stack>
       </Paper>
     </Container>

@@ -9,8 +9,11 @@ import {
   Stack,
   Typography
 } from '@mui/material'
+import { useTranslation } from 'react-i18next'
+import apiErrorMessage from '../../utils/apiErrorMessage.js'
 
 function GroupJoinRequests({ groupId, onMemberAdded }) {
+  const { t, i18n } = useTranslation()
   const [requests, setRequests] = useState([])
   const [error, setError] = useState('')
 
@@ -20,12 +23,12 @@ function GroupJoinRequests({ groupId, onMemberAdded }) {
         const response = await axios.get(`/api/groups/${groupId}/join-requests`)
         setRequests(response.data.requests)
       } catch (requestError) {
-        setError(requestError.response?.data?.error ?? 'Virhe pyyntöjä hakiessa')
+        setError(apiErrorMessage(requestError, t('joinRequests.fetchFailed')))
       }
     }
 
     getRequests()
-  }, [groupId])
+  }, [groupId, t])
 
   const decideJoinRequest = async (status, requestId) => {
     try {
@@ -36,21 +39,21 @@ function GroupJoinRequests({ groupId, onMemberAdded }) {
         onMemberAdded()
       }
     } catch (requestError) {
-      setError(requestError.response?.data?.error ?? 'Virhe hyväksyessä tai hylätessä pyyntöä')
+      setError(apiErrorMessage(requestError, t('joinRequests.decideFailed')))
     }
   }
 
   return (
     <Stack component="section" className="management-section">
       <Typography variant="subtitle1" component="h3" className="management-section-title">
-        Liittymispyynnöt ({requests.length})
+        {t('joinRequests.title', { count: requests.length })}
       </Typography>
 
       {error && <Alert severity="error">{error}</Alert>}
 
       {requests.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
-          Ei avoimia liittymispyyntöjä.
+          {t('joinRequests.none')}
         </Typography>
       ) : (
         <List disablePadding>
@@ -58,10 +61,12 @@ function GroupJoinRequests({ groupId, onMemberAdded }) {
             <ListItem key={request.id} divider className="management-list-item">
               <ListItemText
                 primary={request.username}
-                secondary={`Pyydetty ${new Date(request.created_at).toLocaleString('fi-FI', {
-                  dateStyle: 'short',
-                  timeStyle: 'short'
-                })}`}
+                secondary={t('joinRequests.requested', {
+                  date: new Date(request.created_at).toLocaleString(i18n.resolvedLanguage, {
+                    dateStyle: 'short',
+                    timeStyle: 'short'
+                  })
+                })}
               />
 
               <Stack direction="row" spacing={1}>
@@ -70,7 +75,7 @@ function GroupJoinRequests({ groupId, onMemberAdded }) {
                   variant="contained"
                   onClick={() => decideJoinRequest('approve', request.id)}
                 >
-                  Hyväksy
+                  {t('joinRequests.approve')}
                 </Button>
                 <Button
                   size="small"
@@ -78,7 +83,7 @@ function GroupJoinRequests({ groupId, onMemberAdded }) {
                   color="error"
                   onClick={() => decideJoinRequest('reject', request.id)}
                 >
-                  Hylkää
+                  {t('joinRequests.reject')}
                 </Button>
               </Stack>
             </ListItem>

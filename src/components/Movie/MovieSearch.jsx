@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { Button, Stack, TextField } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 
 // direction: kenttä ja nappi allekkain (column) vai vierekkäin (row).
 // Oletuksena allekkain puhelimessa ja vierekkäin leveämmällä näytöllä.
-// label ja placeholder: hakukentän tekstit (oletuksena elokuvahaku).
+// label ja placeholder: hakukentän tekstit (oletuksena elokuvahaun käännetyt tekstit).
 function MovieSearch({
   onSearch,
   direction = { xs: 'column', sm: 'row' },
-  label = 'Hae elokuvaa',
-  placeholder = 'Kirjoita elokuvan nimi...'
+  label,
+  placeholder
 }) {
+  const { t } = useTranslation()
   const [searchText, setSearchText] = useState('')
 
   const handleSubmit = (event) => {
@@ -36,8 +38,8 @@ function MovieSearch({
       }}
     >
       <TextField
-        label={label}
-        placeholder={placeholder}
+        label={label ?? t('search.label')}
+        placeholder={placeholder ?? t('search.placeholder')}
         variant="outlined"
         size="small"
         fullWidth
@@ -50,7 +52,7 @@ function MovieSearch({
         variant="contained"
 
       >
-        Hae
+        {t('search.button')}
       </Button>
     </Stack>
   )

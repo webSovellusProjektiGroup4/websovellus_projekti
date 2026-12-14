@@ -1,8 +1,11 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import axios from 'axios'
+import { useTranslation } from 'react-i18next'
+import apiErrorMessage from '../utils/apiErrorMessage.js'
 
 function useMovieLists(user) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [visibility, setVisibility] = useState('private')
   const [saving, setSaving] = useState(false)
@@ -31,11 +34,11 @@ function useMovieLists(user) {
       const response = await axios.get('/api/lists')
       setLists(response.data.lists)
     } catch (err) {
-      setError('Elokuvalistojen hakeminen epäonnistui.')
+      setError(t('lists.fetchFailed'))
     } finally {
       setLoadingLists(false)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     if (user) {
@@ -52,7 +55,7 @@ function useMovieLists(user) {
     const cleanName = name.trim()
 
     if (!cleanName) {
-      setError('Anna listalle nimi.')
+      setError(t('lists.nameRequired'))
       return
     }
 
@@ -66,13 +69,11 @@ function useMovieLists(user) {
         visibility
       })
 
-      setSuccess(`Lista "${response.data.list.name}" luotiin!`)
+      setSuccess(t('lists.created', { name: response.data.list.name }))
       setName('')
       await fetchLists()
     } catch (err) {
-      setError(
-        err.response?.data?.error || 'Listan luominen epäonnistui.'
-      )
+      setError(apiErrorMessage(err, t('lists.createFailed')))
     } finally {
       setSaving(false)
     }
@@ -96,9 +97,7 @@ function useMovieLists(user) {
 
       setListMovies(response.data.movies)
     } catch (err) {
-      setMoviesError(
-        'Listan elokuvien hakeminen epäonnistui.'
-      )
+      setMoviesError(t('lists.moviesFetchFailed'))
     } finally {
       setMoviesLoading(false)
     }
@@ -124,18 +123,14 @@ function useMovieLists(user) {
       setEditingListId(null)
       await fetchLists()
     } catch (err) {
-      setActionError(
-        'Listan muokkaaminen epäonnistui.'
-      )
+      setActionError(t('lists.updateFailed'))
     } finally {
       setActionLoading(false)
     }
   }
 
   const handleDeleteList = async (listId) => {
-    const confirmed = window.confirm(
-      'Haluatko varmasti poistaa tämän listan?'
-    )
+    const confirmed = window.confirm(t('lists.deleteConfirm'))
 
     if (!confirmed) return
 
@@ -156,9 +151,7 @@ function useMovieLists(user) {
 
       await fetchLists()
     } catch (err) {
-      setActionError(
-        'Listan poistaminen epäonnistui.'
-      )
+      setActionError(t('lists.deleteFailed'))
     } finally {
       setActionLoading(false)
     }
@@ -179,9 +172,7 @@ function useMovieLists(user) {
         )
       )
     } catch (err) {
-      setActionError(
-        'Elokuvan poistaminen epäonnistui.'
-      )
+      setActionError(t('lists.removeMovieFailed'))
     } finally {
       setActionLoading(false)
     }
@@ -193,9 +184,9 @@ function useMovieLists(user) {
 
     try {
       await navigator.clipboard.writeText(shareUrl)
-      window.alert('Jakolinkki kopioitu!')
+      window.alert(t('lists.linkCopied'))
     } catch (err) {
-      window.prompt('Kopioi jakolinkki:', shareUrl)
+      window.prompt(t('lists.copyLinkPrompt'), shareUrl)
     }
   }
 

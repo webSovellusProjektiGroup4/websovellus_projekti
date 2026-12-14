@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Button, Paper, Stack, Typography } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 import groupVisibilityText from '../../utils/groupVisibilityText.js'
 import ConfirmDialog from '../Reusables/ConfirmDialog.jsx'
 
 function GroupInfo({ group, onManage, onLeave }) {
+  const { t } = useTranslation()
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false)
 
   const handleLeaveConfirm = () => {
@@ -19,11 +21,11 @@ function GroupInfo({ group, onManage, onLeave }) {
         </Typography>
 
         <Typography>
-          Näkyvyys: {groupVisibilityText(group.visibility)}
+          {t('groupDetail.visibility', { value: groupVisibilityText(group.visibility) })}
         </Typography>
 
         <Typography>
-          Roolisi ryhmässä: {group.role}
+          {t('groupDetail.role', { role: group.role })}
         </Typography>
 
         <Stack direction="row" className="group-detail-actions">
@@ -32,7 +34,7 @@ function GroupInfo({ group, onManage, onLeave }) {
               variant="contained"
               onClick={onManage}
             >
-              Hallinnoi ryhmää
+              {t('groupDetail.manage')}
             </Button>
           )}
 
@@ -41,15 +43,15 @@ function GroupInfo({ group, onManage, onLeave }) {
             color="error"
             onClick={() => setLeaveConfirmOpen(true)}
           >
-            Poistu ryhmästä
+            {t('members.leave')}
           </Button>
         </Stack>
       </Stack>
 
       <ConfirmDialog
         open={leaveConfirmOpen}
-        title="Poistu ryhmästä"
-        message="Haluatko varmasti poistua ryhmästä?"
+        title={t('members.leave')}
+        message={t('members.confirmLeave')}
         onClose={() => setLeaveConfirmOpen(false)}
         onConfirm={handleLeaveConfirm}
       />

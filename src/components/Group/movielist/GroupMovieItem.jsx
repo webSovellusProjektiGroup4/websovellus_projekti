@@ -5,10 +5,12 @@ import { useEffect, useState } from 'react'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import DeleteIcon from '@mui/icons-material/DeleteOutlineOutlined'
+import { useTranslation } from 'react-i18next'
 
 // Yksi listalle tallennettu elokuva, sen ryhmäarviot ja oma tähditys.
 function GroupMovieItem({ item, role, onRemove, onRate, actionLoading, onComment }) {
   const navigate = useNavigate()
+  const { t, i18n } = useTranslation()
   const location = useLocation()
   const [comment, setComment] = useState(item.my_comment ?? '')
   const [showComments, setShowComments] = useState(false)
@@ -71,18 +73,18 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading, onComment
                 </Typography>
               </Stack>
             ) : (
-              <Typography variant="body2" color="text.secondary">Ei arvioita</Typography>
+              <Typography variant="body2" color="text.secondary">{t('groupMovie.noRatings')}</Typography>
             )}
           </Stack>
         </Stack>
 
         {role === 'admin' && (
-          <Tooltip title="Poista listalta">
+          <Tooltip title={t('groupMovie.removeTooltip')}>
             <span>
               <IconButton
                 color="error"
                 size="small"
-                aria-label="Poista elokuva listalta"
+                aria-label={t('groupMovie.removeAria')}
                 disabled={actionLoading}
                 onClick={() => onRemove(item.id)}
               >
@@ -96,7 +98,7 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading, onComment
       {/* Oma arvio ja kommentti koko kortin levyisenä. */}
       <Stack spacing={1} sx={{ mt: 1.5, pt: 1.5, borderTop: 1, borderColor: 'divider' }}>
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <Typography variant="body2" fontWeight={600}>Oma arvio</Typography>
+          <Typography variant="body2" fontWeight={600}>{t('groupMovie.myRating')}</Typography>
           <StarRating
             value={item.my_rating}
             onChange={(value) => onRate(item.id, value)}
@@ -109,7 +111,7 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading, onComment
             fullWidth
             multiline
             maxRows={4}
-            placeholder={item.my_rating ? 'Kirjoita kommentti...' : 'Anna ensin tähdet, sitten voit kommentoida'}
+            placeholder={item.my_rating ? t('groupMovie.commentPlaceholder') : t('groupMovie.rateFirst')}
             value={comment}
             onChange={(event) => setComment(event.target.value)}
           />
@@ -120,7 +122,7 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading, onComment
             onClick={() => onComment(item.id, comment)}
             sx={{ flexShrink: 0, minHeight: 40 }}
           >
-            Tallenna
+            {t('common.save')}
           </Button>
         </Stack>
       </Stack>
@@ -133,7 +135,7 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading, onComment
             endIcon={showComments ? <ExpandLessIcon /> : <ExpandMoreIcon />}
             aria-expanded={showComments}
           >
-            {showComments ? 'Piilota arviot' : `Näytä arviot (${item.comments.length})`}
+            {showComments ? t('groupMovie.hideRatings') : t('groupMovie.showRatings', { count: item.comments.length })}
           </Button>
 
           <Collapse in={showComments} unmountOnExit>
@@ -165,7 +167,7 @@ function GroupMovieItem({ item, role, onRemove, onRate, actionLoading, onComment
                       </Typography>
                     )}
                     <Typography variant="caption" sx={{ display: 'block', textAlign: 'right', opacity: 0.7 }}>
-                      {new Date(c.updated_at).toLocaleString('fi-FI', { dateStyle: 'short', timeStyle: 'short' })}
+                      {new Date(c.updated_at).toLocaleString(i18n.resolvedLanguage, { dateStyle: 'short', timeStyle: 'short' })}
                     </Typography>
                   </Paper>
                 </Box>

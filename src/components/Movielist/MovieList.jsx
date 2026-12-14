@@ -1,10 +1,13 @@
 import MovieCard from '../Movie/MovieCard.jsx'
 import MoviePosterCard from '../Movie/MoviePosterCard.jsx'
 import './MovieList.css'
+import { useTranslation } from 'react-i18next'
 
 function MovieList({ movies, mode }) {
+  const { t } = useTranslation()
+
   if (!movies || movies.length === 0) {
-    return <p>Ei elokuvia.</p>
+    return <p>{t('movie.noMovies')}</p>
   }
 
   // rivi, täydet kortit (arvostelut, kuvaus, listalle lisääminen)

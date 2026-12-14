@@ -3,6 +3,7 @@ import { Box, Button, Chip, Paper, Stack, Typography } from '@mui/material'
 
 import EditMovieListForm from './EditMovieListForm.jsx'
 import MovieListMovies from './MovieListMovies.jsx'
+import { useTranslation } from 'react-i18next'
 
 function MovieListItem({
   list,
@@ -24,12 +25,13 @@ function MovieListItem({
   onRemoveMovie,
   onCopyShareLink
 }) {
+  const { t } = useTranslation()
   const visibilityText =
     list.visibility === 'private'
-      ? 'Yksityinen'
+      ? t('visibility.private')
       : list.visibility === 'public'
-        ? 'Julkinen'
-        : 'Linkillä jaettava'
+        ? t('visibility.public')
+        : t('visibility.unlisted')
 
   return (
     <Box component="li" sx={{ mb: 2 }}>
@@ -73,7 +75,7 @@ function MovieListItem({
                 variant="contained"
                 onClick={() => onOpenList(list.id)}
               >
-                Avaa lista
+                {t('lists.open')}
               </Button>
 
               <Button
@@ -81,7 +83,7 @@ function MovieListItem({
                 onClick={() => onStartEditing(list)}
                 disabled={actionLoading}
               >
-                Muokkaa
+                {t('lists.edit')}
               </Button>
 
               {list.visibility !== 'private' && (
@@ -89,7 +91,7 @@ function MovieListItem({
                   variant="outlined"
                   onClick={() => onCopyShareLink(list.id)}
                 >
-                  Kopioi jakolinkki
+                  {t('lists.copyLink')}
                 </Button>
               )}
 
@@ -99,7 +101,7 @@ function MovieListItem({
                 onClick={() => onDeleteList(list.id)}
                 disabled={actionLoading}
               >
-                Poista lista
+                {t('lists.delete')}
               </Button>
             </Stack>
           </Stack>

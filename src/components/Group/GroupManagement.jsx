@@ -7,12 +7,14 @@ import {
   Stack,
   Divider
 } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 
 import GroupJoinRequests from './GroupJoinRequests.jsx'
 import GroupInvitation from './GroupInvitation.jsx'
 import GroupMembers from '../../components/Group/GroupMembers.jsx'
 
 function GroupManagement({ group, open, onClose, onMemberAdded, currentUserId, onRemove }) {
+  const { t } = useTranslation()
 
   return (
     <Dialog
@@ -22,7 +24,7 @@ function GroupManagement({ group, open, onClose, onMemberAdded, currentUserId, o
       fullWidth
       maxWidth="sm"
     >
-      <DialogTitle>Ryhmän hallinta</DialogTitle>
+      <DialogTitle>{t('groupDetail.manageTitle')}</DialogTitle>
       <DialogContent dividers>
         <Stack className="group-management-content">
           <GroupJoinRequests groupId={group.id} onMemberAdded={onMemberAdded} />
@@ -40,7 +42,7 @@ function GroupManagement({ group, open, onClose, onMemberAdded, currentUserId, o
 
       <DialogActions>
         <Button onClick={onClose}>
-          Sulje
+          {t('common.close')}
         </Button>
       </DialogActions>
     </Dialog>

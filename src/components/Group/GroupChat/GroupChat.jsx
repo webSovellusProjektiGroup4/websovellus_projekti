@@ -6,11 +6,14 @@ import { useAuth } from '../../../providers/AuthProvider'
 import './MessageBox.css'
 import { TextField, Button, Alert, IconButton, Tooltip } from '@mui/material'
 import MovieIcon from '@mui/icons-material/Movie'
+import { useTranslation } from 'react-i18next'
+import apiErrorMessage from '../../../utils/apiErrorMessage.js'
 
 // onMoviesChanged: kutsutaan, kun chattiin tulee uusi elokuvajako (oma tai muiden)
 // scrollRequest: { postId, nonce } – vieritetään chat kyseisen jaon kohdalle
 function GroupChat({ groupId, onMoviesChanged, scrollRequest }) {
   const { user } = useAuth()
+  const { t } = useTranslation()
 
   // Uusin chatissa nähty elokuvajako. null = ensimmäistä hakua ei ole vielä tehty.
   const latestMoviePostIdRef = useRef(null)
@@ -54,7 +57,7 @@ function GroupChat({ groupId, onMoviesChanged, scrollRequest }) {
       }
       latestMoviePostIdRef.current = Math.max(previousLatest ?? 0, latestMoviePostId)
     } catch (requestError) {
-      setError('Viestien hakeminen epäonnistui.')
+      setError(t('chat.fetchFailed'))
     }
   }
 
@@ -76,7 +79,7 @@ function GroupChat({ groupId, onMoviesChanged, scrollRequest }) {
       prevHeightRef.current = messageListRef.current.scrollHeight
       setMessages(prev => [...response.data, ...prev])
     } catch (requestError) {
-      setError('Viestien hakeminen epäonnistui.')
+      setError(t('chat.fetchFailed'))
     } finally {
       loadingOlderRef.current = false
     }
@@ -150,8 +153,7 @@ function GroupChat({ groupId, onMoviesChanged, scrollRequest }) {
       // Haetaan lista uudelleen, jotta uusi viesti näkyy
       await fetchMessages()
     } catch (requestError) {
-      const serverError = requestError.response?.data?.error
-      setError(typeof serverError === 'string' ? serverError : 'Viestin lähetys epäonnistui.')
+      setError(apiErrorMessage(requestError, t('chat.sendFailed')))
     } finally {
       setSending(false)
     }
@@ -160,7 +162,7 @@ function GroupChat({ groupId, onMoviesChanged, scrollRequest }) {
   return (
     <div>
       {messages.length === 0 ? (
-        <p>Ei vielä viestejä.</p>
+        <p>{t('chat.noMessages')}</p>
       ) : (
         <ul className="message-list" ref={messageListRef} onScroll={ () => {messageListRef.current.scrollTop < 50 && hasMore && fetchOlderMessages()}}>
           {messages.map((message) => (
@@ -176,20 +178,20 @@ function GroupChat({ groupId, onMoviesChanged, scrollRequest }) {
       )}
 
       <form onSubmit={sendMessage} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-        <Tooltip title="Jaa elokuva">
-          <IconButton aria-label="Jaa elokuva" onClick={() => setShareOpen(true)}>
+        <Tooltip title={t('chat.shareMovie')}>
+          <IconButton aria-label={t('chat.shareMovie')} onClick={() => setShareOpen(true)}>
             <MovieIcon />
           </IconButton>
         </Tooltip>
         <TextField
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Kirjoita viesti..."
+          placeholder={t('chat.placeholder')}
           size="small"
           sx={{ flex: 1 }}
         />
         <Button type="submit" variant="contained" disabled={sending || !text.trim()}>
-          {sending ? 'Lähetetään...' : 'Lähetä'}
+          {sending ? t('chat.sending') : t('chat.send')}
         </Button>
       </form>
 
