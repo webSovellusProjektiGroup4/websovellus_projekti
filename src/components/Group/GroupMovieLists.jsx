@@ -15,10 +15,13 @@ import {
   DialogActions,
   Snackbar
 } from '@mui/material'
+import { useTranslation } from 'react-i18next'
+import apiErrorMessage from '../../utils/apiErrorMessage.js'
 
 // Ryhmän kaikkien listojen ja avoimen listan tietojen omistaja.
 // Varsinaiset listakortit, elokuvahaku ja luonti-ikkuna ovat erillisiä komponentteja.
 function GroupMovieLists({ groupId, role }) {
+  const { t, i18n } = useTranslation()
   const [lists, setLists] = useState([])
   const [loadingLists, setLoadingLists] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -49,7 +52,7 @@ function GroupMovieLists({ groupId, role }) {
         if (!cancelled) setLists(response.data.lists ?? [])
       })
       .catch(() => {
-        if (!cancelled) setLoadError('Ryhmän listojen hakeminen epäonnistui.')
+        if (!cancelled) setLoadError(t('groupLists.fetchFailed'))
       })
       .finally(() => {
         if (!cancelled) setLoadingLists(false)
@@ -78,18 +81,18 @@ function GroupMovieLists({ groupId, role }) {
         setItemsError('')
       })
       .catch(() => {
-        if (!cancelled) setItemsError('Listan elokuvien hakeminen epäonnistui.')
+        if (!cancelled) setItemsError(t('groupLists.itemsFetchFailed'))
       })
       .finally(() => {
         if (!cancelled) setItemsLoading(false)
       })
 
     return () => { cancelled = true }
-  }, [groupId, selectedListId, refreshVersion])
+  }, [groupId, selectedListId, refreshVersion, i18n.resolvedLanguage])
 
   function handleListCreated(newList) {
     setLists((previous) => [newList, ...previous])
-    setSuccess(`Lista "${newList.name}" luotiin!`)
+    setSuccess(t('lists.created', { name: newList.name }))
   }
 
   async function handleAddMovie(listId, movie) {
@@ -114,9 +117,9 @@ function GroupMovieLists({ groupId, role }) {
         `/api/groups/${groupId}/lists/${listId}/items/${itemId}/rating`,
         { rating }
       )
-      setToast('Arviointi tallennettu')
+      setToast(t('groupLists.ratingSaved'))
     } catch (error) {
-      window.alert(error.response?.data?.error || 'Elokuvan arviointi epäonnistui.')
+      window.alert(apiErrorMessage(error, t('groupLists.rateFailed')))
     } finally {
       setRefreshVersion((version) => version + 1)
       setActiveAction(false)
@@ -133,9 +136,9 @@ function GroupMovieLists({ groupId, role }) {
       )
       updateItem(itemId, { my_comment: response.data.comment })
       setRefreshVersion((version) => version + 1)
-      setToast(response.data.comment ? 'Kommentti tallennettu' : 'Kommentti poistettu')
+      setToast(response.data.comment ? t('groupLists.commentSaved') : t('groupLists.commentRemoved'))
     } catch (error) {
-      window.alert(error.response?.data?.error || 'Elokuvan kommentointi epäonnistui.')
+      window.alert(apiErrorMessage(error, t('groupLists.commentFailed')))
     } finally {
       setActiveAction(false)
     }
@@ -143,14 +146,14 @@ function GroupMovieLists({ groupId, role }) {
 
   async function handleRemoveMovie(listId, itemId) {
     if (role !== 'admin' || activeAction) return
-    if (!window.confirm('Haluatko varmasti poistaa tämän elokuvan listalta?')) return
+    if (!window.confirm(t('groupLists.removeMovieConfirm'))) return
 
     setActiveAction(true)
     try {
       await axios.delete(`/api/groups/${groupId}/lists/${listId}/items/${itemId}`)
       setListItems((previous) => previous.filter((item) => item.id !== itemId))
     } catch (error) {
-      window.alert(error.response?.data?.error || 'Elokuvan poistaminen epäonnistui.')
+      window.alert(apiErrorMessage(error, t('groupLists.removeMovieFailed')))
     } finally {
       setActiveAction(false)
     }
@@ -178,10 +181,7 @@ async function handleDeleteList(listId) {
     setListToDelete(null)
 
   } catch (error) {
-    window.alert(
-      error.response?.data?.error ||
-      'Elokuvalistan poistaminen epäonnistui.'
-    )
+    window.alert(apiErrorMessage(error, t('groupLists.deleteFailed')))
   } finally {
     setActiveAction(false)
   }
@@ -192,19 +192,19 @@ async function handleDeleteList(listId) {
   return (
     <Paper className="group-movie-lists" sx={{ p: { xs: 2, sm: 3 } }}>
       <Stack spacing={2}>
-        <Typography variant="h5" component="h2">Ryhmän elokuvalistat</Typography>
+        <Typography variant="h5" component="h2">{t('groupLists.title')}</Typography>
 
         <Button variant="contained" onClick={() => setCreateDialogOpen(true)}>
-          + Luo uusi elokuvalista
+          {t('groupLists.createNew')}
         </Button>
 
         {success && (
           <Alert severity="success" onClose={() => setSuccess('')}>{success}</Alert>
         )}
-        {loadingLists && <Typography>Haetaan elokuvalistoja...</Typography>}
+        {loadingLists && <Typography>{t('groupLists.loading')}</Typography>}
         {!loadingLists && loadError && <Alert severity="error">{loadError}</Alert>}
         {!loadingLists && !loadError && lists.length === 0 && (
-          <Typography>Ryhmälle ei ole vielä luotu elokuvalistoja.</Typography>
+          <Typography>{t('groupLists.none')}</Typography>
         )}
 
         {!loadingLists && !loadError && lists.map((list) => (
@@ -244,12 +244,11 @@ async function handleDeleteList(listId) {
           if (!activeAction) setListToDelete(null)
         }}
       >
-        <DialogTitle>Poistetaanko elokuvalista?</DialogTitle>
+        <DialogTitle>{t('groupLists.deleteTitle')}</DialogTitle>
 
         <DialogContent>
           <DialogContentText>
-            Haluatko varmasti poistaa tämän elokuvalistan?
-            Toimintoa ei voi peruuttaa.
+            {t('groupLists.deleteText')}
           </DialogContentText>
         </DialogContent>
 
@@ -258,7 +257,7 @@ async function handleDeleteList(listId) {
             onClick={() => setListToDelete(null)}
             disabled={activeAction}
           >
-            Peruuta
+            {t('common.cancel')}
           </Button>
 
           <Button
@@ -267,7 +266,7 @@ async function handleDeleteList(listId) {
             disabled={activeAction}
             onClick={() => handleDeleteList(listToDelete)}
           >
-            Poista lista
+            {t('lists.delete')}
           </Button>
         </DialogActions>
       </Dialog>

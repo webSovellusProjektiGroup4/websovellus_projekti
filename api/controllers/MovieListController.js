@@ -10,13 +10,13 @@ import {
   getSharedMovieList
 } from '../models/MovieList.js'
 
-import { fetchMovieDetails } from '../services/movieService.js'
+import { fetchMovieDetails, getTmdbLanguage } from '../services/movieService.js'
 
-const addMovieDetails = async (movies) => {
+const addMovieDetails = async (movies, lang) => {
   return Promise.all(
     movies.map(async (movie) => {
       try {
-        const details = await fetchMovieDetails(movie.tmdb_id)
+        const details = await fetchMovieDetails(movie.tmdb_id, lang)
 
         return {
           ...movie,
@@ -137,7 +137,7 @@ const getMoviesFromListController = async (req, res, next) => {
       })
     }
 
-    const movies = await addMovieDetails(result.movies)
+    const movies = await addMovieDetails(result.movies, getTmdbLanguage(req))
 
     return res.status(200).json({
       ...result,
@@ -277,7 +277,7 @@ const getSharedMovieListController = async (req, res, next) => {
       })
     }
 
-    const movies = await addMovieDetails(result.movies)
+    const movies = await addMovieDetails(result.movies, getTmdbLanguage(req))
 
     return res.status(200).json({
       ...result,

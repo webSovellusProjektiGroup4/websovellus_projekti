@@ -15,9 +15,12 @@ import {
   TextField,
   Typography
 } from '@mui/material'
+import { useTranslation } from 'react-i18next'
+import apiErrorMessage from '../../utils/apiErrorMessage.js'
 
 function CreateGroupPage() {
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   const [name, setName] = useState('')
   const [visibility, setVisibility] = useState('private')
@@ -35,7 +38,7 @@ function CreateGroupPage() {
     const cleanName = name.trim()
 
     if (cleanName === '') {
-      setError('Ryhmän nimi ei voi olla tyhjä.')
+      setError(t('groups.nameEmpty'))
       return
     }
 
@@ -49,43 +52,31 @@ function CreateGroupPage() {
 
       const group = response.data.group
 
-      setSuccess(`Ryhmä "${group.name}" luotiin.`)
+      setSuccess(t('groups.created', { name: group.name }))
       setName('')
     } catch (requestError) {
-      let errorMessage = 'Ryhmän luonti epäonnistui.'
-
-      if (requestError.response && requestError.response.data) {
-        const serverError = requestError.response.data.error
-
-        if (typeof serverError === 'string') {
-          errorMessage = serverError
-        } else if (serverError && serverError.message) {
-          errorMessage = serverError.message
-        }
-      }
-
-      setError(errorMessage)
+      setError(apiErrorMessage(requestError, t('groups.createFailed')))
     } finally {
       setSaving(false)
     }
   }
 
-  let buttonText = 'Luo ryhmä'
+  let buttonText = t('groups.createButton')
 
   if (saving) {
-    buttonText = 'Tallennetaan...'
+    buttonText = t('common.saving')
   }
 
   return (
     <Container className="login-page" maxWidth="sm" sx={{ py: 6 }}>
       <Paper elevation={3} sx={{ p: { xs: 3, sm: 4 } }}>
         <Typography variant="h4" component="h1" gutterBottom>
-          Luo uusi ryhmä
+          {t('groups.createNew')}
         </Typography>
 
         <Stack component="form" onSubmit={submit} spacing={2}>
           <TextField
-            label="Ryhmän nimi"
+            label={t('groups.nameLabel')}
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
@@ -93,15 +84,15 @@ function CreateGroupPage() {
           />
 
           <FormControl fullWidth>
-            <InputLabel id="group-visibility-label">Näkyvyys</InputLabel>
+            <InputLabel id="group-visibility-label">{t('visibility.label')}</InputLabel>
             <Select
               labelId="group-visibility-label"
-              label="Näkyvyys"
+              label={t('visibility.label')}
               value={visibility}
               onChange={(event) => setVisibility(event.target.value)}
             >
-              <MenuItem value="private">Yksityinen</MenuItem>
-              <MenuItem value="public">Julkinen</MenuItem>
+              <MenuItem value="private">{t('visibility.private')}</MenuItem>
+              <MenuItem value="public">{t('visibility.public')}</MenuItem>
             </Select>
           </FormControl>
 
@@ -115,7 +106,7 @@ function CreateGroupPage() {
               variant="outlined"
               onClick={() => navigate('/')}
             >
-              Takaisin etusivulle
+              {t('groups.backToHome')}
             </Button>
           </Stack>
 

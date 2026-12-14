@@ -2,8 +2,10 @@
 import { Button, List, ListItem, Paper, Typography } from '@mui/material'
 import ConfirmDialog from '../Reusables/ConfirmDialog.jsx'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 function GroupMembers({ members, currentUserId, isAdmin, onRemove, onLeave }) {
+    const { t, i18n } = useTranslation()
     const [confirmOpen, setConfirmOpen] = useState(false)
     const [selectedMemberId, setSelectedMemberId] = useState(null)
     const [selectedAction, setSelectedAction] = useState(null) 
@@ -40,7 +42,7 @@ const handleConfirm = () => {
   return (
     <Paper className="members-list">
       <Typography variant="h6" component="h2">
-        Jäsenet
+        {t('members.title')}
       </Typography>
 
       <List>
@@ -49,7 +51,7 @@ const handleConfirm = () => {
 
             <Typography>
               {member.username} ({member.role},{' '}
-              {new Date(member.joined_at).toLocaleString('fi-FI', {
+              {new Date(member.joined_at).toLocaleString(i18n.resolvedLanguage, {
 
                 dateStyle: 'short',
                 timeStyle: 'short'
@@ -64,7 +66,7 @@ const handleConfirm = () => {
                 color="error"
                 onClick={() => handleRemoveClick(member.id)}
               >
-                Poista jäsen
+                {t('members.remove')}
               </Button>
             )}
 
@@ -74,7 +76,7 @@ const handleConfirm = () => {
                 color="error"
                 onClick={() => handleLeaveClick()}
               >
-                Poistu ryhmästä
+                {t('members.leave')}
               </Button>
             )}
           </ListItem>
@@ -84,13 +86,13 @@ const handleConfirm = () => {
         open={confirmOpen}
         title={
           selectedAction === 'leave'
-            ? 'Poistu ryhmästä'
-            : 'Poista jäsen'
+            ? t('members.leave')
+            : t('members.remove')
         }
         message={
           selectedAction === 'leave'
-            ? 'Haluatko varmasti poistua ryhmästä?'
-            : 'Haluatko varmasti poistaa tämän jäsenen ryhmästä?'
+            ? t('members.confirmLeave')
+            : t('members.confirmRemove')
         }
         onClose={handleConfirmClose}
         onConfirm={handleConfirm}

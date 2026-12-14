@@ -7,6 +7,7 @@ import { useAuth } from '../../providers/AuthProvider.jsx'
 import './MovieDetailPage.css'
 import MovieRating from '../../components/Movie/MovieRating.jsx'
 import AddToList from '../../components/Movielist/AddToList.jsx'
+import { useTranslation } from 'react-i18next'
 
 const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w342'
 
@@ -15,6 +16,7 @@ function MovieDetailPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useAuth()
+  const { t, i18n } = useTranslation()
   const [movie, setMovie] = useState(null)
 
   useEffect(() => {
@@ -24,7 +26,7 @@ function MovieDetailPage() {
     } catch (error) {
       console.error('Hakeminen epäonnistui', error)
     }
-  }, [id])
+  }, [id, i18n.resolvedLanguage])
 
   //Otetaan toinen overflow pois
 
@@ -35,7 +37,7 @@ function MovieDetailPage() {
 
   const close = () => (location.state?.background ? navigate(-1) : navigate('/'))
 
-  if (!movie) return <div className="movie-detail">Ladataan...</div>
+  if (!movie) return <div className="movie-detail">{t('movie.loading')}</div>
   const year = movie.release_date?.slice(0, 4)
   const genres = movie.genres?.map((g) => g.name).join(', ')
   const director = movie.credits?.crew?.find((p) => p.job === 'Director')
@@ -43,7 +45,7 @@ function MovieDetailPage() {
 
   return (
     <div className="movie-detail">
-      <IconButton aria-label="Sulje" onClick={close} className="movie-detail-close">
+      <IconButton aria-label={t('movie.close')} onClick={close} className="movie-detail-close">
         <CloseIcon />
       </IconButton>
 
@@ -59,11 +61,11 @@ function MovieDetailPage() {
             {movie.title} {year && `(${year})`}
           </Typography>
 
-          <p>{movie.overview || 'Ei kuvausta.'}</p>
-          {genres && <p><strong>Genret:</strong> {genres}</p>}
+          <p>{movie.overview || t('movie.noOverview')}</p>
+          {genres && <p><strong>{t('movie.genres')}</strong> {genres}</p>}
 
-          {director && <p><strong>Ohjaaja:</strong> {director.name}</p>}
-          {cast && <p><strong>Näyttelijät:</strong> {cast}</p>}
+          {director && <p><strong>{t('movie.director')}</strong> {director.name}</p>}
+          {cast && <p><strong>{t('movie.cast')}</strong> {cast}</p>}
 
         </div>
       </div>

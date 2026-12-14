@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import axios from 'axios'
+import { useTranslation } from 'react-i18next'
 
 import {
   Alert,
@@ -18,6 +19,7 @@ import {
 
 function SharedMovieListPage() {
   const { listId } = useParams()
+  const { t, i18n } = useTranslation()
 
   const [list, setList] = useState(null)
   const [movies, setMovies] = useState([])
@@ -37,20 +39,20 @@ function SharedMovieListPage() {
         setList(response.data.list)
         setMovies(response.data.movies)
       } catch (err) {
-        setError('Jaettua elokuvalistaa ei löytynyt.')
+        setError(t('sharedList.notFound'))
       } finally {
         setLoading(false)
       }
     }
 
     fetchSharedList()
-  }, [listId])
+  }, [listId, i18n.resolvedLanguage, t])
 
   if (loading) {
     return (
       <Container sx={{ py: 4 }}>
         <CircularProgress />
-        <Typography>Haetaan elokuvalistaa...</Typography>
+        <Typography>{t('sharedList.loading')}</Typography>
       </Container>
     )
   }
@@ -60,16 +62,16 @@ function SharedMovieListPage() {
       <Container component="main" maxWidth="lg" sx={{ py: 4 }}>
         <Stack spacing={3}>
           <Typography variant="h4" component="h1">
-            Elokuvalistaa ei löytynyt
+            {t('sharedList.notFoundTitle')}
           </Typography>
 
           <Alert severity="error">
-            Lista voi olla yksityinen tai poistettu.
+            {t('sharedList.notFoundInfo')}
           </Alert>
 
           <Box>
             <Button component={Link} to="/" variant="outlined">
-              Takaisin etusivulle
+              {t('home.backToHome')}
             </Button>
           </Box>
         </Stack>
@@ -85,16 +87,16 @@ function SharedMovieListPage() {
         </Typography>
 
         <Typography color="text.secondary">
-          Listan luonut: {list.owner}
+          {t('sharedList.createdBy', { name: list.owner })}
         </Typography>
 
         <Typography variant="h5" component="h2">
-          Listan elokuvat
+          {t('sharedList.movies')}
         </Typography>
 
         {movies.length === 0 ? (
           <Alert severity="info">
-            Lista on tyhjä.
+            {t('lists.empty')}
           </Alert>
         ) : (
           <Box
@@ -135,7 +137,7 @@ function SharedMovieListPage() {
 
         <Box>
           <Button component={Link} to="/" variant="outlined">
-            Takaisin etusivulle
+            {t('home.backToHome')}
           </Button>
         </Box>
       </Stack>

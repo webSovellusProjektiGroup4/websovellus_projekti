@@ -10,8 +10,10 @@ import {
 
 import GroupJoinRequests from './GroupJoinRequests.jsx'
 import GroupInvitation from './GroupInvitation.jsx'
+import { useTranslation } from 'react-i18next'
 
 function GroupManagement({ group, open, onClose, onMemberAdded }) {
+  const { t } = useTranslation()
   return (
     <Dialog
       className="group-management-dialog"
@@ -20,7 +22,7 @@ function GroupManagement({ group, open, onClose, onMemberAdded }) {
       fullWidth
       maxWidth="sm"
     >
-      <DialogTitle>Ryhmän hallinta</DialogTitle>
+      <DialogTitle>{t('groupDetail.manageTitle')}</DialogTitle>
 
       <DialogContent dividers>
         <Stack className="group-management-content">
@@ -40,7 +42,7 @@ function GroupManagement({ group, open, onClose, onMemberAdded }) {
 
       <DialogActions>
         <Button onClick={onClose}>
-          Sulje
+          {t('common.close')}
         </Button>
       </DialogActions>
     </Dialog>

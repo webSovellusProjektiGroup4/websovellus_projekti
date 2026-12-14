@@ -4,9 +4,11 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContentText from '@mui/material/DialogContentText';
 import Button from '@mui/material/Button';
+import { useTranslation } from 'react-i18next'
 
 function ConfirmDialog({ open, onClose, onConfirm, title, message }) 
  {
+    const { t } = useTranslation()
     return (
         <Dialog open={open} onClose={onClose}>
             <DialogTitle>{title}</DialogTitle>
@@ -16,10 +18,10 @@ function ConfirmDialog({ open, onClose, onConfirm, title, message })
 
             <DialogActions>
                 <Button onClick={onClose} color="primary">
-                    Peruuta
+                    {t('common.cancel')}
                 </Button>
                 <Button onClick={onConfirm} color="error">
-                    Vahvista
+                    {t('common.confirm')}
                 </Button>
                 </DialogActions>
             </Dialog>

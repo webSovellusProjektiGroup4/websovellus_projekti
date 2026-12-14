@@ -17,6 +17,8 @@ import {
   Typography
 } from '@mui/material'
 import MovieSearch from './MovieSearch'
+import { useTranslation } from 'react-i18next'
+import apiErrorMessage from '../../utils/apiErrorMessage.js'
 
 const POSTER_BASE_URL = 'https://image.tmdb.org/t/p/w92'
 
@@ -38,6 +40,7 @@ const releaseYear = (movie) => (movie.release_date ? movie.release_date.slice(0,
 // Ikkuna, jossa haetaan elokuva ja jaetaan se ryhmän keskusteluun.
 // Vaihe 1: haku ja elokuvan valinta. Vaihe 2: valinnainen viesti ja jakaminen.
 function ShareMovieDialog({ open, onClose, groupId, onShared }) {
+  const { t } = useTranslation()
   const [results, setResults] = useState([])
   const [searched, setSearched] = useState(false)
   const [searching, setSearching] = useState(false)
@@ -64,7 +67,7 @@ function ShareMovieDialog({ open, onClose, groupId, onShared }) {
       setResults(response.data.results ?? [])
       setSearched(true)
     } catch {
-      setError('Elokuvien haku epäonnistui.')
+      setError(t('share.searchFailed'))
     } finally {
       setSearching(false)
     }
@@ -83,8 +86,7 @@ function ShareMovieDialog({ open, onClose, groupId, onShared }) {
       await onShared()
       handleClose()
     } catch (requestError) {
-      const serverError = requestError.response?.data?.error
-      setError(typeof serverError === 'string' ? serverError : 'Elokuvan jakaminen epäonnistui.')
+      setError(apiErrorMessage(requestError, t('share.shareFailed')))
     } finally {
       setSharing(false)
     }
@@ -92,7 +94,7 @@ function ShareMovieDialog({ open, onClose, groupId, onShared }) {
 
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <DialogTitle>Jaa elokuva ryhmälle</DialogTitle>
+      <DialogTitle>{t('share.title')}</DialogTitle>
 
       {selectedMovie === null ? (
         <>
@@ -101,9 +103,9 @@ function ShareMovieDialog({ open, onClose, groupId, onShared }) {
               <MovieSearch onSearch={searchMovies} />
 
               {error && <Alert severity="error">{error}</Alert>}
-              {searching && <Typography role="status">Haetaan...</Typography>}
+              {searching && <Typography role="status">{t('common.searching')}</Typography>}
               {!searching && searched && results.length === 0 && (
-                <Typography>Elokuvia ei löytynyt.</Typography>
+                <Typography>{t('home.noMovies')}</Typography>
               )}
 
               <List>
@@ -120,7 +122,7 @@ function ShareMovieDialog({ open, onClose, groupId, onShared }) {
           </DialogContent>
 
           <DialogActions>
-            <Button onClick={handleClose}>Peruuta</Button>
+            <Button onClick={handleClose}>{t('common.cancel')}</Button>
           </DialogActions>
         </>
       ) : (
@@ -138,7 +140,7 @@ function ShareMovieDialog({ open, onClose, groupId, onShared }) {
               </Stack>
 
               <TextField
-                label="Lisää viesti (valinnainen)"
+                label={t('share.messageLabel')}
                 value={comment}
                 onChange={(event) => setComment(event.target.value)}
                 multiline
@@ -153,10 +155,10 @@ function ShareMovieDialog({ open, onClose, groupId, onShared }) {
 
           <DialogActions>
             <Button onClick={() => setSelectedMovie(null)} disabled={sharing}>
-              Valitse toinen
+              {t('share.chooseAnother')}
             </Button>
             <Button type="submit" variant="contained" disabled={sharing}>
-              {sharing ? 'Jaetaan...' : 'Jaa'}
+              {sharing ? t('share.sharing') : t('share.share')}
             </Button>
           </DialogActions>
         </form>

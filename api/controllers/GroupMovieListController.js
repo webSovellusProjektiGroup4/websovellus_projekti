@@ -8,7 +8,7 @@ import {
   rateGroupMovieListItem,
   commentGroupMovieListItem
 } from '../models/GroupMovieList.js'
-import { fetchMovieDetails } from '../services/movieService.js'
+import { fetchMovieDetails, getTmdbLanguage } from '../services/movieService.js'
 
 const createGroupMovieListController = async (req, res, next) => {
   try {
@@ -91,7 +91,7 @@ const getGroupMovieListItemsController = async (req, res, next) => {
     const movies = await Promise.all(
       items.map(async (item) => {
         try {
-          const details = await fetchMovieDetails(item.tmdb_id)
+          const details = await fetchMovieDetails(item.tmdb_id, getTmdbLanguage(req))
 
           return { ...item, ...details }
 

@@ -1,8 +1,10 @@
 
 import { Button, Paper, Stack, Typography } from '@mui/material'
 import groupVisibilityText from '../../utils/groupVisibilityText.js'
+import { useTranslation } from 'react-i18next'
 
 function GroupInfo({ group, onManage }) {
+  const { t } = useTranslation()
   return (
     <Paper className="group-detail">
       <Stack className="group-detail-content">
@@ -11,11 +13,11 @@ function GroupInfo({ group, onManage }) {
         </Typography>
 
         <Typography>
-          Näkyvyys: {groupVisibilityText(group.visibility)}
+          {t('groupDetail.visibility', { value: groupVisibilityText(group.visibility) })}
         </Typography>
 
         <Typography>
-          Roolisi ryhmässä: {group.role}
+          {t('groupDetail.role', { role: group.role })}
         </Typography>
 
         {group.role === 'admin' && (
@@ -24,7 +26,7 @@ function GroupInfo({ group, onManage }) {
             variant="contained"
             onClick={onManage}
           >
-            Hallinnoi ryhmää
+            {t('groupDetail.manage')}
           </Button>
         )}
       </Stack>

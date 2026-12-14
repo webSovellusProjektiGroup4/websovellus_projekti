@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+import { useTranslation } from 'react-i18next'
+import apiErrorMessage from '../../utils/apiErrorMessage.js'
 
 
 function GroupJoinRequests({ groupId, onMemberAdded  }) {
+  const { t, i18n } = useTranslation()
   const [requests, setRequests] = useState([])
     const [error, setError] = useState('')
 
@@ -14,7 +17,7 @@ function GroupJoinRequests({ groupId, onMemberAdded  }) {
                 const response = await axios.get(`/api/groups/${groupId}/join-requests`)
                 setRequests(response.data.requests)
             } catch (requestError) {
-                setError(requestError.response?.data?.error ?? "Virhe pyyntöjä hakiessa")
+                setError(apiErrorMessage(requestError, t('joinRequests.fetchFailed')))
             }
         }
 
@@ -30,7 +33,7 @@ function GroupJoinRequests({ groupId, onMemberAdded  }) {
                 onMemberAdded ()
             }
         } catch (error) {
-            setError(error.response?.data?.error ?? "Virhe hyväksyessä tai hylätessä pyyntöä")
+            setError(apiErrorMessage(error, t('joinRequests.decideFailed')))
         }
 
     }
@@ -38,25 +41,25 @@ function GroupJoinRequests({ groupId, onMemberAdded  }) {
 
   return (
     <section>
-      <h2>Liittymispyynnöt ({requests.length})</h2>
+      <h2>{t('joinRequests.title', { count: requests.length })}</h2>
 
       {error && <p role="alert">{error}</p>}
 
       {requests.length === 0 ? (
-        <p>Ei avoimia liittymispyyntöjä.</p>
+        <p>{t('joinRequests.none')}</p>
       ) : (
         <ul>
           {requests.map((request) => (
             <li key={request.id}>
               {request.username}
               {' – '}
-              {new Date(request.created_at).toLocaleString('fi-FI', { dateStyle: 'short', timeStyle: 'short' })}
+              {new Date(request.created_at).toLocaleString(i18n.resolvedLanguage, { dateStyle: 'short', timeStyle: 'short' })}
               {' '}
               <button type="button" onClick={() => decideJoinRequest('approve', request.id)}>
-                Hyväksy
+                {t('joinRequests.approve')}
               </button>
               <button type="button" onClick={() => decideJoinRequest('reject', request.id)}>
-                Hylkää
+                {t('joinRequests.reject')}
               </button>
             </li>
           ))}

@@ -4,8 +4,11 @@ import {
   Alert, Button, Dialog, DialogActions, DialogContent,
   DialogTitle, Stack, TextField
 } from '@mui/material'
+import { useTranslation } from 'react-i18next'
+import apiErrorMessage from '../../../utils/apiErrorMessage.js'
 
 function CreateMovieListDialog({ groupId, open, onClose, onCreated }) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -21,7 +24,7 @@ function CreateMovieListDialog({ groupId, open, onClose, onCreated }) {
     event.preventDefault()
     const cleanName = name.trim()
     if (!cleanName) {
-      setError('Anna listalle nimi.')
+      setError(t('lists.nameRequired'))
       return
     }
 
@@ -36,8 +39,7 @@ function CreateMovieListDialog({ groupId, open, onClose, onCreated }) {
       setError('')
       onClose()
     } catch (requestError) {
-      const serverError = requestError.response?.data?.error
-      setError(typeof serverError === 'string' ? serverError : 'Listan luominen epäonnistui.')
+      setError(apiErrorMessage(requestError, t('lists.createFailed')))
     } finally {
       setSaving(false)
     }
@@ -46,12 +48,12 @@ function CreateMovieListDialog({ groupId, open, onClose, onCreated }) {
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
       <Stack component="form" onSubmit={handleSubmit}>
-        <DialogTitle>Luo uusi elokuvalista</DialogTitle>
+        <DialogTitle>{t('groupLists.dialogTitle')}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <TextField
-              label="Listan nimi"
-              placeholder="Esim. Parhaat kauhuelokuvat"
+              label={t('lists.name')}
+              placeholder={t('groupLists.namePlaceholder')}
               value={name}
               onChange={(event) => setName(event.target.value)}
               slotProps={{ htmlInput: { maxLength: 100 } }}
@@ -63,9 +65,9 @@ function CreateMovieListDialog({ groupId, open, onClose, onCreated }) {
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={handleClose} disabled={saving}>Peruuta</Button>
+          <Button onClick={handleClose} disabled={saving}>{t('common.cancel')}</Button>
           <Button type="submit" variant="contained" disabled={saving || !name.trim()}>
-            {saving ? 'Tallennetaan...' : 'Luo lista'}
+            {saving ? t('common.saving') : t('lists.create')}
           </Button>
         </DialogActions>
       </Stack>

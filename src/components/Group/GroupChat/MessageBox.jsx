@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Box, ButtonBase, Paper, Typography } from '@mui/material'
-
+import { useTranslation } from 'react-i18next'
 const POSTER_BASE_URL = 'https://image.tmdb.org/t/p/w92'
 
 // Jaetun elokuvan kortti. Klikkaus avaa elokuvan tiedot chatin päälle.
@@ -39,6 +39,7 @@ function SharedMovie({ movie }) {
 }
 
 function MessageBox({ message, user }) {
+  const { t, i18n } = useTranslation() 
   const isOwn = user?.id === message.user_id
   const isMovie = message.type === 'movie'
 
@@ -68,7 +69,7 @@ function MessageBox({ message, user }) {
 
         {isMovie ? (
           <>
-            <Typography variant="body2">jakoi elokuvan</Typography>
+            <Typography variant="body2">{t('home.sharedMovie')}</Typography>
             <SharedMovie movie={message.movie} />
             {message.comment && (
               <Typography sx={{ mt: 1, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
@@ -83,7 +84,10 @@ function MessageBox({ message, user }) {
         )}
 
         <Typography variant="caption" sx={{ display: 'block', textAlign: 'right', opacity: 0.7 }}>
-          {new Date(message.created_at).toLocaleString('fi-FI', { dateStyle: 'short', timeStyle: 'short' })}
+          {new Date(message.created_at).toLocaleString(i18n.language, { 
+            dateStyle: 'short',
+            timeStyle: 'short' 
+          })}
         </Typography>
       </Paper>
     </Box>

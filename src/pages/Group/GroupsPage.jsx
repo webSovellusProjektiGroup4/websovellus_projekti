@@ -4,6 +4,7 @@ import axios from 'axios'
 import groupVisibilityText from '../../utils/groupVisibilityText.js'
 import { useAuth } from '../../providers/AuthProvider.jsx'
 import CreateGroupButton from '../../components/Group/CreateGroupButton.jsx'
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Box,
@@ -21,6 +22,7 @@ import {
 
 function GroupsPage() {
   const { user, loading: authLoading } = useAuth()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -50,7 +52,7 @@ function GroupsPage() {
         const response = await axios.get('/api/groups')
         setGroups(response.data.groups)
       } catch {
-        setError('Ryhmien hakeminen epäonnistui.')
+        setError(t('groups.fetchFailed'))
       } finally {
         setLoading(false)
       }
@@ -68,7 +70,7 @@ function GroupsPage() {
       })
       setPublicGroups(response.data.groups)
     } catch {
-      setPublicError('Julkisten ryhmien haku epäonnistui.')
+      setPublicError(t('groups.publicFetchFailed'))
     }
   }
 
@@ -79,7 +81,7 @@ function GroupsPage() {
       await axios.post(`/api/groups/${groupId}/join`)
       navigate(`/groups/${groupId}`)
     } catch {
-      setPublicError('Ryhmään liittyminen epäonnistui.')
+      setPublicError(t('groups.joinFailed'))
     }
   }
 
@@ -91,20 +93,20 @@ function GroupsPage() {
   let pageContent
 
   if (authLoading || loading) {
-    pageContent = <Typography role="status">Ladataan ryhmiä...</Typography>
+    pageContent = <Typography role="status">{t('groups.loading')}</Typography>
   } else if (!user) {
     pageContent = (
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
         <Button type="button" variant="contained" onClick={goToLogin}>
-          Kirjaudu
+          {t('nav.login')}
         </Button>
-        <Typography component="span">nähdäksesi omat ryhmäsi.</Typography>
+        <Typography component="span">{t('groups.loginToSee')}</Typography>
       </Stack>
     )
   } else if (error !== '') {
     pageContent = <Alert severity="error" role="alert">{error}</Alert>
   } else if (groups.length === 0) {
-    pageContent = <Typography>Sinulla ei ole vielä ryhmiä.</Typography>
+    pageContent = <Typography>{t('groups.none')}</Typography>
   } else {
     pageContent = (
       <List disablePadding>
@@ -142,7 +144,7 @@ function GroupsPage() {
             sx={{ mb: 2, alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between' }}
           >
             <Typography variant="h4" component="h1">
-              Omat ryhmät
+              {t('groups.pageTitle')}
             </Typography>
             <CreateGroupButton />
           </Stack>
@@ -151,7 +153,7 @@ function GroupsPage() {
 
         <section>
           <Typography variant="h5" component="h2" gutterBottom>
-            Julkiset ryhmät
+            {t('groups.publicTitle')}
           </Typography>
 
           <Paper
@@ -165,13 +167,13 @@ function GroupsPage() {
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
               <TextField
                 name="public-group"
-                label="Etsi julkisia ryhmiä"
+                label={t('groups.searchPublic')}
                 value={publicGroupSearch}
                 onChange={(event) => setPublicGroupSearch(event.target.value)}
                 fullWidth
               />
               <Button type="submit" variant="contained">
-                Hae
+                {t('search.button')}
               </Button>
             </Stack>
           </Paper>
@@ -185,7 +187,7 @@ function GroupsPage() {
           {publicGroups !== undefined && (
             publicGroups.length === 0 ? (
               <Typography sx={{ mt: 2 }}>
-                Julkisia ryhmiä ei löytynyt hakusanalla.
+                {t('groups.noPublic')}
               </Typography>
             ) : (
               <List>
@@ -202,12 +204,12 @@ function GroupsPage() {
                               type="button"
                               onClick={() => joinGroup(group.id)}
                             >
-                              Liity ryhmään
+                              {t('groups.join')}
                             </Button>
                           )
                           : (
                             <Button type="button" onClick={goToLogin}>
-                              Kirjaudu liittyäksesi
+                              {t('groups.loginToJoin')}
                             </Button>
                           )
                     }
@@ -225,7 +227,7 @@ function GroupsPage() {
                           )
                           : group.name
                       }
-                      secondary={`${group.member_count} jäsentä${group.is_member ? ' · olet jäsen' : ''}`}
+                      secondary={`${t('groups.memberCount', { count: Number(group.member_count) })}${group.is_member ? t('groups.youAreMember') : ''}`}
                     />
                   </ListItem>
                 ))}
@@ -241,7 +243,7 @@ function GroupsPage() {
           onClick={() => navigate('/')}
           sx={{ alignSelf: 'flex-start' }}
         >
-          Palaa etusivulle
+          {t('common.backToHome')}
         </Button>
       </Stack>
     </Container>

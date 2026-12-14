@@ -5,12 +5,14 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import DeleteIcon from '@mui/icons-material/DeleteOutlineOutlined'
 import GroupMovieSearch from './GroupMovieSearch.jsx'
 import GroupMovieItem from './GroupMovieItem.jsx'
+import { useTranslation } from 'react-i18next'
 
 // Yksi avattava lista. Järjestämisasetus kuuluu luontevasti tälle listalle.
 function GroupMovieListCard({
   list, role, open, onToggle, onDelete,
   items, loading, error, actionLoading, onAddMovie, onRateMovie, onRemoveMovie, onSaveComment
 }) {
+  const { t, i18n } = useTranslation()
   const [sortBy, setSortBy] = useState('rating')
 
   const sortedItems = useMemo(() => {
@@ -27,13 +29,13 @@ function GroupMovieListCard({
       case 'newest':
         return copy.sort((a, b) => new Date(b.added_at) - new Date(a.added_at))
       case 'title':
-        return copy.sort((a, b) => (a.title ?? '').localeCompare(b.title ?? '', 'fi'))
+        return copy.sort((a, b) => (a.title ?? '').localeCompare(b.title ?? '', i18n.resolvedLanguage))
       case 'year':
         return copy.sort((a, b) => (b.release_date ?? '').localeCompare(a.release_date ?? ''))
       default:
         return copy
     }
-  }, [items, sortBy])
+  }, [items, sortBy, i18n.resolvedLanguage])
 
   return (
     <Paper variant="outlined" sx={{ p: { xs: 1, sm: 2 } }}>
@@ -54,12 +56,12 @@ function GroupMovieListCard({
         </Button>
 
         {role === 'admin' && (
-          <Tooltip title="Poista lista">
+          <Tooltip title={t('lists.delete')}>
             <span>
               <IconButton
                 color="error"
                 size="small"
-                aria-label="Poista lista"
+                aria-label={t('lists.delete')}
                 disabled={actionLoading}
                 onClick={onDelete}
               >
@@ -78,23 +80,23 @@ function GroupMovieListCard({
           <TextField
             select
             size="small"
-            label="Järjestä"
+            label={t('groupLists.sort')}
             value={sortBy}
             onChange={(event) => setSortBy(event.target.value)}
             sx={{ maxWidth: { sm: 260 } }}
           >
-            <MenuItem value="rating">Paras arvio</MenuItem>
-            <MenuItem value="count">Eniten arvioita</MenuItem>
-            <MenuItem value="mine">Omat arviot</MenuItem>
-            <MenuItem value="newest">Viimeksi lisätty</MenuItem>
-            <MenuItem value="title">Otsikko</MenuItem>
-            <MenuItem value="year">Uusin elokuva</MenuItem>
+            <MenuItem value="rating">{t('groupLists.sortRating')}</MenuItem>
+            <MenuItem value="count">{t('groupLists.sortCount')}</MenuItem>
+            <MenuItem value="mine">{t('groupLists.sortMine')}</MenuItem>
+            <MenuItem value="newest">{t('groupLists.sortNewest')}</MenuItem>
+            <MenuItem value="title">{t('groupLists.sortTitle')}</MenuItem>
+            <MenuItem value="year">{t('groupLists.sortYear')}</MenuItem>
           </TextField>
 
-          {loading && <Typography>Haetaan listan elokuvia...</Typography>}
+          {loading && <Typography>{t('groupLists.loadingMovies')}</Typography>}
           {error && <Alert severity="error">{error}</Alert>}
           {!loading && !error && items.length === 0 && (
-            <Typography>Listalla ei ole elokuvia.</Typography>
+            <Typography>{t('groupLists.noMovies')}</Typography>
           )}
           {!loading && !error && sortedItems.length > 0 && (
             <Box

@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../providers/AuthProvider.jsx'
 import useMovieLists from '../../hooks/useMovieLists.js'
+import { useTranslation } from 'react-i18next'
 
 import {
   Alert,
@@ -19,6 +20,7 @@ import MovieListItem from '../../components/Movielist/MovieListItem.jsx'
 
 function MovieListsPage() {
   const { user, loading } = useAuth()
+  const { t } = useTranslation()
 
   const {
     name,
@@ -56,7 +58,7 @@ function MovieListsPage() {
       <Container maxWidth="lg" sx={{ py: 4 }}>
         <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
           <CircularProgress size={24} />
-          <Typography>Tarkistetaan kirjautumista...</Typography>
+          <Typography>{t('lists.checkingLogin')}</Typography>
         </Stack>
       </Container>
     )
@@ -67,11 +69,11 @@ function MovieListsPage() {
       <Container component="main" maxWidth="lg" sx={{ py: 4 }}>
         <Stack spacing={3}>
           <Typography variant="h4" component="h1">
-            Omat elokuvalistat
+            {t('lists.pageTitle')}
           </Typography>
 
           <Alert severity="info">
-            Kirjaudu sisään luodaksesi elokuvalistoja.
+            {t('lists.loginInfo')}
           </Alert>
 
           <Box>
@@ -80,7 +82,7 @@ function MovieListsPage() {
               to="/login"
               variant="contained"
             >
-              Kirjaudu sisään
+              {t('lists.loginButton')}
             </Button>
           </Box>
         </Stack>
@@ -93,13 +95,13 @@ function MovieListsPage() {
       <Stack spacing={4}>
 
         <Typography variant="h4" component="h1" fontWeight="bold">
-          Omat elokuvalistat
+          {t('lists.pageTitle')}
         </Typography>
 
         <Paper sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={3}>
             <Typography variant="h5" component="h2">
-              Luo uusi lista
+              {t('lists.createNew')}
             </Typography>
 
             <CreateMovieListForm
@@ -128,7 +130,7 @@ function MovieListsPage() {
      <Box>
       <Stack spacing={3}>
         <Typography variant="h5" component="h2">
-          Luomasi elokuvalistat
+          {t('lists.yourLists')}
         </Typography>
             
 
@@ -145,11 +147,11 @@ function MovieListsPage() {
                 sx={{ alignItems: 'center' }}
               >
                 <CircularProgress size={24} />
-                <Typography>Haetaan listoja...</Typography>
+                <Typography>{t('lists.loading')}</Typography>
               </Stack>
             ) : lists.length === 0 ? (
               <Alert severity="info">
-                Et ole vielä luonut elokuvalistoja.
+                {t('lists.none')}
               </Alert>
             ) : (
               <Box
@@ -194,7 +196,7 @@ function MovieListsPage() {
             to="/"
             variant="outlined"
           >
-            Takaisin etusivulle
+            {t('home.backToHome')}
           </Button>
         </Box>
 

@@ -5,6 +5,7 @@ import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import { AuthProvider } from './providers/AuthProvider.jsx'
 import theme from './theme.js'
+import './i18n.js'
 
 
 

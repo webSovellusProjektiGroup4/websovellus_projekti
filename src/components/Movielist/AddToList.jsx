@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { Alert, Button, MenuItem, Stack, TextField } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 
 function AddToList({ movieId }) {
+  const { t } = useTranslation()
   const [lists, setLists] = useState([])
   const [selectedListId, setSelectedListId] = useState('')
   const [adding, setAdding] = useState(false)
@@ -14,7 +16,7 @@ function AddToList({ movieId }) {
         setLists(response.data.lists)
         if (response.data.lists.length > 0) setSelectedListId(String(response.data.lists[0].id))
       })
-      .catch(() => setMessage({ type: 'error', text: 'Listojen hakeminen epäonnistui.' }))
+      .catch(() => setMessage({ type: 'error', text: t('addToList.fetchFailed') }))
   }, [])
 
   const handleAdd = async () => {
@@ -22,18 +24,18 @@ function AddToList({ movieId }) {
     setMessage(null)
     try {
       await axios.post(`/api/lists/${selectedListId}/movies`, { tmdbId: movieId })
-      setMessage({ type: 'success', text: 'Elokuva lisättiin listalle.' })
+      setMessage({ type: 'success', text: t('addToList.added') })
     } catch (error) {
       setMessage(error.response?.status === 409
-        ? { type: 'info', text: 'Elokuva on jo tällä listalla.' }
-        : { type: 'error', text: 'Elokuvan lisääminen epäonnistui.' })
+        ? { type: 'info', text: t('addToList.alreadyOnList') }
+        : { type: 'error', text: t('addToList.addFailed') })
     } finally {
       setAdding(false)
     }
   }
 
   if (lists.length === 0 && !message) {
-    return <Alert severity="info">Sinulla ei ole vielä elokuvalistoja.</Alert>
+    return <Alert severity="info">{t('addToList.noLists')}</Alert>
   }
 
   return (
@@ -41,7 +43,7 @@ function AddToList({ movieId }) {
       <Stack direction="row" spacing={1}>
         <TextField
           select
-          label="Elokuvalista"
+          label={t('addToList.label')}
           variant="filled"
           value={selectedListId}
           sx={{
@@ -62,7 +64,7 @@ function AddToList({ movieId }) {
           ))}
         </TextField>
         <Button variant="contained" onClick={handleAdd} disabled={adding || !selectedListId}>
-          Lisää
+          {t('addToList.add')}
         </Button>
       </Stack>
       {message && <Alert severity={message.type}>{message.text}</Alert>}

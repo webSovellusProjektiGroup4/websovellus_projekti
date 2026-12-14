@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 import { useAuth } from '../../providers/AuthProvider.jsx'
+import { useTranslation } from 'react-i18next'
+import apiErrorMessage from '../../utils/apiErrorMessage.js'
 
 function JoinToGroupPage() {
   const { token } = useParams()
+  const { t } = useTranslation()
   const { user, loading } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -30,8 +33,7 @@ function JoinToGroupPage() {
           setPendingRequest(true)
         }
       } catch (requestError) {
-        const backendError = requestError.response?.data?.error
-        setError(backendError?.message ?? backendError ?? 'Kutsulinkki ei ole voimassa.')
+        setError(apiErrorMessage(requestError, t('joinGroup.invalidLink')))
       }
     }
 
@@ -41,12 +43,12 @@ function JoinToGroupPage() {
   return (
     <main>
       {pendingRequest ? <>
-      <p>Liittymispyyntö on lähetetty</p>
+      <p>{t('joinGroup.requestSent')}</p>
        <button type="button" onClick={() => navigate('/')}>
-        Palaa etusivulle
+        {t('common.backToHome')}
       </button>
       </> : 
-      error ? <p role="alert">{error}</p> : <p>Liitytään ryhmään...</p>}
+      error ? <p role="alert">{error}</p> : <p>{t('joinGroup.joining')}</p>}
     </main>
   )
 }

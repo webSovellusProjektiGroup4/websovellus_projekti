@@ -9,6 +9,7 @@ import {
   CircularProgress,
   Typography
 } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 
 function MovieListMovies({
   movies,
@@ -17,6 +18,8 @@ function MovieListMovies({
   onRemoveMovie,
   actionLoading
 }) {
+  const { t } = useTranslation()
+
   if (loading) {
     return <CircularProgress size={24} />
   }
@@ -26,7 +29,7 @@ function MovieListMovies({
   }
 
   if (movies.length === 0) {
-    return <Typography>Lista on tyhjä.</Typography>
+    return <Typography>{t('lists.empty')}</Typography>
   }
 
   return (
@@ -51,7 +54,7 @@ function MovieListMovies({
             <CardMedia
               component="img"
               image={`https://image.tmdb.org/t/p/w185${movie.poster_path}`}
-              alt={movie.title || 'Elokuvajuliste'}
+              alt={movie.title || t('lists.posterAlt')}
               sx={{
                 aspectRatio: '2 / 3',
                 objectFit: 'cover'
@@ -68,7 +71,7 @@ function MovieListMovies({
             }}
           >
             <Typography variant="body1" sx={{ flexGrow: 1 }}>
-              {movie.title || `Elokuva ${movie.tmdb_id}`}
+              {movie.title || t('lists.movieFallback', { id: movie.tmdb_id })}
             </Typography>
 
             <Button
@@ -78,7 +81,7 @@ function MovieListMovies({
               onClick={() => onRemoveMovie(movie.tmdb_id)}
               disabled={actionLoading}
             >
-              Poista elokuva
+              {t('lists.removeMovie')}
             </Button>
           </CardContent>
         </Card>

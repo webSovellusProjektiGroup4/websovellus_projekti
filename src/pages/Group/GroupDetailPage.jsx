@@ -12,11 +12,13 @@ import { useAuth } from '../../providers/AuthProvider.jsx'
 
 import { Alert, Button, Container, Paper, Typography } from '@mui/material'
 import './GroupDetailPage.css'
+import { useTranslation } from 'react-i18next'
 
 function GroupDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { t } = useTranslation()
   const [group, setGroup] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -39,9 +41,9 @@ function GroupDetailPage() {
       setError('')
     } catch (requestError) {
       if (requestError.response?.status === 404) {
-        setError('Ryhmää ei löytynyt tai sinulla ei ole oikeutta nähdä sitä.')
+        setError(t('groupDetail.notFound'))
       } else {
-        setError('Ryhmän hakeminen epäonnistui.')
+        setError(t('groupDetail.fetchFailed'))
       }
     } finally {
       setLoading(false)
@@ -54,9 +56,9 @@ function GroupDetailPage() {
       fetchGroup()
     } catch (requestError) {
       if (requestError.response?.status === 400) {
-        setError('Ryhmässä täytyy olla vähintään yksi ylläpitäjä.')
+        setError(t('groupDetail.needAdmin'))
       } else {
-        setError('Jäsenen poistaminen epäonnistui.')
+        setError(t('groupDetail.removeMemberFailed'))
       }
     }
   }
@@ -67,9 +69,9 @@ function GroupDetailPage() {
       navigate('/groups')
     } catch (requestError) {
       if (requestError.response?.status === 400) {
-        setError('Ryhmässä täytyy olla vähintään yksi ylläpitäjä.')
+        setError(t('groupDetail.needAdmin'))
       } else {
-        setError('Ryhmästä poistuminen epäonnistui.')
+        setError(t('groupDetail.leaveFailed'))
       }
     }
   }
@@ -77,11 +79,11 @@ function GroupDetailPage() {
   let pageContent
 
   if (loading) {
-    pageContent = <Typography role="status">Ladataan ryhmää...</Typography>
+    pageContent = <Typography role="status">{t('groupDetail.loading')}</Typography>
   } else if (error !== '') {
     pageContent = <Alert severity="error" role="alert">{error}</Alert>
   } else if (group === null) {
-    pageContent = <Typography>Ryhmän tietoja ei löytynyt.</Typography>
+    pageContent = <Typography>{t('groupDetail.noData')}</Typography>
   } else {
     pageContent = (
       <>
@@ -96,7 +98,7 @@ function GroupDetailPage() {
             variant="h5"
             component="h2"
           >
-            Keskustelu
+            {t('groupDetail.chat')}
           </Typography>
 
           <GroupChat groupId={group.id} />
@@ -140,7 +142,7 @@ function GroupDetailPage() {
             variant="contained"
             onClick={() => navigate('/groups')}
           >
-            Palaa ryhmiin
+            {t('groupDetail.backToGroups')}
           </Button>
         </div>
       </div>

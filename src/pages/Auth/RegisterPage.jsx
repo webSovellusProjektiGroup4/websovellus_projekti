@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom'
 import { Alert, Button, Container, Link, Paper, Stack, TextField, Typography } from '@mui/material'
 import { useAuth } from '../../providers/AuthProvider.jsx'
+import { useTranslation } from 'react-i18next'
+import apiErrorMessage from '../../utils/apiErrorMessage.js'
 
 function RegisterPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { register, login } = useAuth()
   const location = useLocation()
@@ -14,7 +17,7 @@ function RegisterPage() {
     e.preventDefault()
 
     if (e.target.password.value !== e.target.secondpassword.value) {
-      setError('Annetut salasanat eivät täsmää')
+      setError(t('auth.passwordsDontMatch'))
       return
     }
 
@@ -25,8 +28,7 @@ function RegisterPage() {
       navigate(from, { replace: true })
     } catch (err) {
       // backend palauttaa virheen joko tekstinä tai objektina { message }
-      const backendError = err.response?.data?.error
-      setError(backendError?.message ?? backendError ?? 'Rekisteröityminen epäonnistui')
+      setError(apiErrorMessage(err, t('auth.registerFailed')))
     }
   }
 
@@ -34,25 +36,25 @@ function RegisterPage() {
     <Container maxWidth="xs" sx={{ mt: 8 }}>
       <Paper sx={{ p: 4 }}>
         <Typography variant="h4" component="h1" gutterBottom>
-          Rekisteröidy
+          {t('auth.registerTitle')}
         </Typography>
 
         <Stack component="form" onSubmit={submit} spacing={2}>
-          <TextField name="username" label="Käyttäjänimi" required autoComplete="username" />
-          <TextField name="password" label="Salasana" type="password" required autoComplete="new-password" />
-          <TextField name="secondpassword" label="Toista salasana" type="password" required autoComplete="new-password" />
+          <TextField name="username" label={t('auth.username')} required autoComplete="username" />
+          <TextField name="password" label={t('auth.password')} type="password" required autoComplete="new-password" />
+          <TextField name="secondpassword" label={t('auth.passwordAgain')} type="password" required autoComplete="new-password" />
 
           {error && <Alert severity="error">{error}</Alert>}
 
           <Button type="submit" variant="contained">
-            Rekisteröidy
+            {t('auth.registerButton')}
           </Button>
           <Button type="button" onClick={() => navigate('/', { replace: true })}>
-            Takaisin etusivulle
+            {t('home.backToHome')}
           </Button>
 
           <Link component={RouterLink} to="/login" state={{ from }} sx={{ textAlign: 'center' }}>
-            Onko sinulla jo tili? Kirjaudu
+            {t('auth.hasAccount')}
           </Link>
         </Stack>
       </Paper>

@@ -8,17 +8,10 @@ import GroupsButton from '../components/Group/GroupsButton.jsx'
 import { Avatar, Button, Chip, Stack } from '@mui/material'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import GenreRow from '../components/Etusivu/GenreRow.jsx'
+import { useTranslation } from 'react-i18next'
 
-const GENRES = [
-  { id: 27, name: 'Kauhu' },
-  { id: 35, name: 'Komedia' },
-  { id: 10749, name: 'Romantiikka' },
-  { id: 28, name: 'Toiminta' },
-  { id: 16, name: 'Animaatio' },
-  { id: 878, name: 'Scifi' },
-  { id: 53, name: 'Jännitys' },
-  { id: 18, name: 'Draama' }
-]
+// TMDB:n genre-id:t. Nimet tulevat käännöstiedostoista (genres.<id>).
+const GENRE_IDS = [27, 35, 10749, 28, 16, 878, 53, 18]
 
 
 const MAX_ACTORS = 8
@@ -28,6 +21,7 @@ const MAX_ACTOR_MOVIES = 40
 function Homepage() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { t, i18n } = useTranslation()
   const [movies, setMovies] = useState([])
   const [actors, setActors] = useState([])
   const [topActor, setTopActor] = useState(null)
@@ -78,6 +72,7 @@ function Homepage() {
             setTopActor(matchingActor)
             setActorMovies(actorResponse.data.results.slice(0, MAX_ACTOR_MOVIES))
           } catch {
+            // Näyttelijän elokuvien haku epäonnistui: näytetään muut tulokset silti
           }
         }
 
@@ -94,24 +89,25 @@ function Homepage() {
     }
   }
 
+  // Haetaan uudelleen myös kielen vaihtuessa, jotta elokuvien nimet tulevat oikealla kielellä
   useEffect(() => {
     fetchData()
-  }, [searchQuery, actorId])
+  }, [searchQuery, actorId, i18n.resolvedLanguage])
 
   const openActor = (actor) => {
     navigate(`/?actor=${actor.id}&name=${encodeURIComponent(actor.name)}`)
   }
 
-  let heading = 'Suositut elokuvat'
-  if (actorId) heading = `Näyttelijän ${actorName} elokuvat`
-  else if (searchQuery) heading = `Hakutulokset: ${searchQuery}`
+  let heading = t('home.popular')
+  if (actorId) heading = t('home.actorMovies', { name: actorName })
+  else if (searchQuery) heading = t('home.results', { query: searchQuery })
 
   return (
     <>
 
       <h2>{heading}</h2>
 
-      {loading && <p>Loading...</p>}
+      {loading && <p>{t('home.loading')}</p>}
 
       {!loading && !error && topActor && actorMovies.length > 0 && (
         <>
@@ -123,7 +119,7 @@ function Homepage() {
                 : undefined}
               sx={{ width: 56, height: 56 }}
             />
-            <h3>Näyttelijän {topActor.name} elokuvat</h3>
+            <h3>{t('home.actorMovies', { name: topActor.name })}</h3>
           </Stack>
           <MovieList movies={actorMovies} mode="table" />
         </>
@@ -131,7 +127,7 @@ function Homepage() {
 
       {!loading && !error && actors.length > 0 && (
         <>
-          <h3>{topActor ? 'Muut näyttelijät' : 'Näyttelijät'}</h3>
+          <h3>{topActor ? t('home.otherActors') : t('home.actors')}</h3>
           <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mb: 2 }}>
             {actors.map((actor) => (
               <Chip
@@ -153,11 +149,11 @@ function Homepage() {
       )}
 
       {!loading && !error && searchQuery && (topActor || actors.length > 0) && (
-        <h3>Elokuvat nimellä &quot;{searchQuery}&quot;</h3>
+        <h3>{t('home.moviesByTitle', { query: searchQuery })}</h3>
       )}
 
       {!loading && !error && movies.length === 0 && !topActor && (
-        <p>Elokuvia ei löytynyt.</p>
+        <p>{t('home.noMovies')}</p>
       )}
 
       {!loading && !error && movies.length > 0 && (
@@ -166,18 +162,18 @@ function Homepage() {
 
       {error && (
         <div style={{ marginTop: '20px', padding: '10px', background: '#ffebee', color: 'red' }}>
-          <h3>Error:</h3>
+          <h3>{t('home.error')}</h3>
           <p>{error}</p>
         </div>
       )}
 
-      {!searchQuery && !actorId && GENRES.map((genre) => (
-        <GenreRow key={genre.id} genreId={genre.id} title={genre.name} />
+      {!searchQuery && !actorId && GENRE_IDS.map((genreId) => (
+        <GenreRow key={genreId} genreId={genreId} title={t(`genres.${genreId}`)} />
       ))}
 
       {(searchQuery || actorId) && (
         <Button onClick={() => navigate('/')}>
-          Takaisin etusivulle
+          {t('home.backToHome')}
         </Button>
       )}
     </>

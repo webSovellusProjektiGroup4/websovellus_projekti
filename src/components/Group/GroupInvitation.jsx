@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { Button } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 
 // Ryhmän adminille: luo kutsulinkin ja näyttää sen kopioitavaksi
 const GroupInvitation =  ({ groupId, visibility }) => {
+  const { t } = useTranslation()
   const [inviteLink, setInviteLink] = useState('')
   const [error, setError] = useState('')
 
@@ -16,7 +18,7 @@ const GroupInvitation =  ({ groupId, visibility }) => {
 
       setInviteLink(`${window.location.origin}/join/${response.data.token}`)
     } catch (requestError) {
-      setError('Linkin luonti epäonnistui.')
+      setError(t('invite.failed'))
     }
 
   }
@@ -24,13 +26,13 @@ const GroupInvitation =  ({ groupId, visibility }) => {
   return (
 
     <section>
-      <Button type="button" onClick={createInvitation}>Luo kutsulinkki</Button>
+      <Button type="button" onClick={createInvitation}>{t('invite.create')}</Button>
 
       {inviteLink && (
         <div>
           <input value={inviteLink} readOnly />
-          <Button type="button" onClick={() => navigator.clipboard.writeText(inviteLink)}>Kopioi linkki</Button>
-          <p>Linkki on voimassa 7 päivää.</p>
+          <Button type="button" onClick={() => navigator.clipboard.writeText(inviteLink)}>{t('invite.copy')}</Button>
+          <p>{t('invite.valid')}</p>
         </div>
       )}
 
