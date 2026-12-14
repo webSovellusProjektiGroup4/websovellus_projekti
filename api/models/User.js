@@ -10,7 +10,8 @@ const createUser = async (username, passwordHash) => {
 
 const findUserByUsername = async (username) => {
     const result = await pool.query(
-        'SELECT * FROM users WHERE username = $1',
+        // Kirjainkoosta riippumaton haku, kuten users_username_lower_unique-indeksissä
+        'SELECT * FROM users WHERE lower(username) = lower($1)',
         [username]
     )
     return result.rows[0]   
